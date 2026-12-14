@@ -437,3 +437,25 @@ main:focus { outline: none; }
   .stories { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 1000px) { .stories li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* Engineering: tech logos */
+.logo-wall {
+  list-style: none; margin: 0 0 1.25rem; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0.6rem;
+}
+.logo-wall li {
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem 0.5rem 0.8rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-align: center;
+  font-size: 0.8125rem; line-height: 1.25;
+}
+.logo-wall img { width: 40px; height: 40px; }
+.stack dt { display: flex; flex-direction: column; gap: 0.6rem; }
+.stack .icons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.stack .icons img { width: 28px; height: 28px; }
+@media (prefers-reduced-motion: no-preference) {
+  .logo-wall li { transition: transform 0.15s ease, border-color 0.15s ease; }
+  .logo-wall li:hover { transform: translateY(-2px); border-color: #2a4168; }
+}
+.logo-wall { display: flex; flex-wrap: wrap; justify-content: center; }
+.logo-wall li { flex: 0 0 104px; }
+@media (max-width: 400px) { .logo-wall li { flex-basis: calc((100% - 1.2rem) / 3); } }
