@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project X-Ray 2.0 | Honey, I Shrunk the Proposals (CSE-414)</title>
+  <meta name="description" content="Automating EU Legislative Analysis for Timely U.S. Diplomacy. The Office of European Union and Regional Affairs (EUR/ERA) at the U.S. Department of State tracks hundreds of European Commission legislative proposals each year, but its Project X-Ray analysis required staff to copy legislative text into AI tools and email the results by hand.">
+  <meta name="theme-color" content="#030B1F">
+  <link rel="canonical" href="https://projectxray414.github.io/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://projectxray414.github.io/">
+  <meta property="og:title" content="Project X-Ray 2.0">
+  <meta property="og:description" content="Automating EU Legislative Analysis for Timely U.S. Diplomacy. A CSE 120 capstone project at UC Merced.">
+  <meta property="og:image" content="https://projectxray414.github.io/assets/web/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The PXR 2.0 dashboard listing EU legislative proposals with their alignment flags and ratings.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Project X-Ray 2.0">
+  <meta name="twitter:description" content="Automating EU Legislative Analysis for Timely U.S. Diplomacy.">
+  <meta name="twitter:image" content="https://projectxray414.github.io/assets/web/og-image.png">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" as="image" href="assets/web/dashboard-1000.webp" imagesrcset="assets/web/dashboard-1000.webp 1000w, assets/web/dashboard-2000.webp 2000w" imagesizes="(min-width: 1140px) 1100px, calc(100vw - 40px)" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#about">Skip to the project summary</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Honey, I Shrunk the Proposals (CSE-414)</p>
+      <h1>Project X-Ray 2.0</h1>
+      <p class="tagline">Automating EU Legislative Analysis for Timely U.S. Diplomacy</p>
+    </div>
+  </header>
+
+  <main>
+    <figure class="shot wrap">
+      <picture>
+        <source type="image/webp" srcset="assets/web/dashboard-1000.webp 1000w, assets/web/dashboard-2000.webp 2000w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
+        <img src="assets/web/dashboard-2000.png" width="2000" height="1125" fetchpriority="high"
+             alt="The PXR 2.0 dashboard in dark mode. A progress bar reads 2 of 7 reviewed, with counts of 5 Intervene, 1 Monitor, 0 No Impact and 1 Favorable. Below, a table lists seven European Commission proposals from December 2026 with their flag, CELEX number, title, rating from minus 8 to plus 4, topic tags, legislative stage and review status.">
+      </picture>
+      <figcaption>The reviewer dashboard, shown with sample data.</figcaption>
+    </figure>
+
+    <section id="about" class="wrap narrow" aria-labelledby="about-h">
+      <h2 id="about-h">About</h2>
+      <p>The Office of European Union and Regional Affairs (EUR/ERA) at the U.S. Department of State tracks hundreds of European Commission legislative proposals each year, but its Project X-Ray analysis required staff to copy legislative text into AI tools and email the results by hand. To automate this workflow, the team developed PXR 2.0, a web dashboard that retrieves new proposals from EUR-Lex every week and uses the Claude API to generate a dossier rating each proposal's impact on U.S. foreign policy priorities. Every claim links back to the passage of legislation it came from, so officers can verify, edit, and approve dossiers before sending them as a single weekly email. Administrators can adjust policy priorities and alert thresholds as U.S. policy evolves.</p>
+    </section>
+
+    <section class="wrap" aria-labelledby="how-h">
+      <h2 id="how-h">How it works</h2>
+      <ol class="steps">
+        <li><span class="num" aria-hidden="true">1</span><div><h3>Retrieve</h3><p>New proposals pulled from EUR-Lex every week</p></div></li>
+        <li><span class="num" aria-hidden="true">2</span><div><h3>Analyze</h3><p>Claude scores each against U.S. foreign-policy priorities and drafts a dossier</p></div></li>
+        <li><span class="num" aria-hidden="true">3</span><div><h3>Verify</h3><p>Every claim links to the source passage; officers review and edit</p></div></li>
+        <li><span class="num" aria-hidden="true">4</span><div><h3>Send</h3><p>Approved dossiers go out as one weekly email</p></div></li>
+      </ol>
+    </section>
+
+    <section class="wrap" aria-labelledby="demo-h">
+      <h2 id="demo-h">Demo</h2>
+      <!-- TODO: demo video. Replace this div with either
+           <video controls preload="none" poster="assets/web/dashboard-1000.webp" width="1920" height="1080"><source src="assets/demo.mp4" type="video/mp4"></video>
+           or a YouTube embed (https://www.youtube-nocookie.com/embed/VIDEO_ID). -->
+      <div class="demo-placeholder">
+        <p>Demo video coming soon.</p>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="built-h">
+      <h2 id="built-h">Built with</h2>
+      <ul class="chips">
+        <li>React + TypeScript</li>
+        <li>Python + FastAPI</li>
+        <li>PostgreSQL</li>
+        <li>Claude API</li>
+        <li>Docker</li>
+        <li>GitHub Actions</li>
+      </ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="team-h">
+      <h2 id="team-h">Team</h2>
+      <ul class="team">
+        <li><img src="assets/web/alesia.webp" width="400" height="400" loading="lazy" alt="Portrait of Alesia Williams"><h3>Alesia Williams</h3><p>UI/UX, AI/ML, Database</p><p class="role">Team Moderator</p></li>
+        <li><img src="assets/web/isha.webp" width="400" height="400" loading="lazy" alt="Portrait of Isha Mukherjee"><h3>Isha Mukherjee</h3><p>Back-End, AI/ML</p></li>
+        <li><img src="assets/web/draven.webp" width="400" height="400" loading="lazy" alt="Portrait of Draven Grondona"><h3>Draven Grondona</h3><p>Full-Stack, DevOps</p><p class="role">Technical Lead</p></li>
+        <li><img src="assets/web/natalia.webp" width="400" height="400" loading="lazy" alt="Portrait of Natalia Granillo"><h3>Natalia Granillo</h3><p>Back-End, Testing &amp; QA</p></li>
+        <li><img src="assets/web/shane.webp" width="400" height="400" loading="lazy" alt="Portrait of Shane Cowell"><h3>Shane Cowell</h3><p>Front-End, Database</p><p class="role">Team Coordinator</p></li>
+      </ul>
+      <p class="contact"><a href="https://linktr.ee/projectxray414">Contact the team →</a></p>
+    </section>
+
+    <section class="wrap" aria-labelledby="partners-h">
+      <h2 id="partners-h">Partners</h2>
+      <div class="partners">
+        <div>
+          <h3>Client</h3>
+          <p>U.S. Department of State, Bureau of European and Eurasian Affairs (EUR/ERA)</p>
+          <p class="muted">Mentors: Daria Tyers, Alexandra Mayer-Hohdahl, George Fleeson, Matthew Thompson</p>
+        </div>
+        <div>
+          <h3>Showcase</h3>
+          <p>Shown at Innovate to Grow, UC Merced, December 17, 2026</p>
+          <p class="muted">CSE 120, UC Merced School of Engineering</p>
+        </div>
+      </div>
+      <ul class="logos">
+        <li><img src="assets/logos/dos_seal.svg" width="96" height="96" loading="lazy" alt="Seal of the U.S. Department of State"></li>
+        <li><img src="assets/web/i2g.webp" width="96" height="96" loading="lazy" alt="Innovate to Grow logo"></li>
+        <li><img class="soe" src="assets/logos/ucm_soe.svg" width="220" height="65" loading="lazy" alt="UC Merced School of Engineering logo"></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Project X-Ray 2.0 · CSE 120 Capstone, UC Merced, Fall 2026</p>
+      <p class="muted">A student project. This is not an official U.S. Department of State website.</p>
+    </div>
+  </footer>
+</body>
+</html>
