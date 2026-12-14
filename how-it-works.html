@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works | Project X-Ray 2.0</title>
+  <meta name="description" content="How PXR 2.0 turns new European Commission proposals into cited, reviewed dossiers rated against U.S. foreign-policy priorities.">
+  <meta name="theme-color" content="#030B1F">
+  <link rel="canonical" href="https://projectxray414.github.io/how-it-works.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://projectxray414.github.io/how-it-works.html">
+  <meta property="og:title" content="How it works | Project X-Ray 2.0">
+  <meta property="og:description" content="How PXR 2.0 turns new European Commission proposals into cited, reviewed dossiers rated against U.S. foreign-policy priorities.">
+  <meta property="og:image" content="https://projectxray414.github.io/assets/web/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" as="image" href="assets/web/screens/dossier-800.webp" imagesrcset="assets/web/screens/dossier-800.webp 800w, assets/web/screens/dossier-1600.webp 1600w" imagesizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt="">PXR 2.0</a>
+      <ul class="navlinks wide-nav"><li><a href="./">Overview</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="./#team-h">Team</a></li></ul>
+      <details class="menu">
+        <summary><span class="bars" aria-hidden="true"></span>Menu</summary>
+        <ul class="navlinks"><li><a href="./">Overview</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="./#team-h">Team</a></li></ul>
+      </details>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="page-head wrap">
+      <h1>How it works</h1>
+      <p class="lead">PXR 2.0 turns a week of new European Commission proposals into reviewed, cited dossiers, and sends them to State Department staff as one email.</p>
+    </div>
+
+    <section class="wrap" aria-labelledby="pipe-h">
+      <h2 id="pipe-h">The pipeline</h2>
+      <ol class="flow">
+        <li><h3>Retrieve</h3><p>A scheduled run checks EUR-Lex every week and pulls any new Commission proposals. Staff can also start a run by hand.</p></li>
+        <li><h3>Parse</h3><p>Each proposal is split into numbered paragraphs, and each paragraph gets a stable key the model can cite. Long proposals are split into chunks.</p></li>
+        <li><h3>Draft</h3><p>The Claude API writes a six-part dossier, citing the paragraph keys behind every claim. Chunked proposals get one combined bottom line.</p></li>
+        <li><h3>Check</h3><p>A validation gate rejects drafts with missing parts, out-of-range ratings, or priority lines without a citation, and retries. Citations that point nowhere are marked Unverified.</p></li>
+        <li><h3>Review</h3><p>An officer reads the dossier beside the source text, clicks any citation to jump to the passage, edits or regenerates, and approves.</p></li>
+        <li><h3>Send</h3><p>Approved dossiers go out together as one weekly email to the chosen mailing lists, each attached as a PDF, then move to a searchable archive.</p></li>
+      </ol>
+    </section>
+
+    <section class="wrap" aria-labelledby="cite-h">
+      <h2 id="cite-h">Every claim is checkable</h2>
+      <p class="narrow">Officers don't have to trust the model. Each reference in a dossier is a quote tied to a paragraph of the proposal, and selecting it highlights that passage in the source pane.</p>
+      <figure class="shot">
+        <picture>
+          <source type="image/webp" srcset="assets/web/screens/dossier-800.webp 800w, assets/web/screens/dossier-1600.webp 1600w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
+          <img src="assets/web/screens/dossier-1600.webp" width="1600" height="1000" fetchpriority="high" alt="A dossier rated minus 8, flagged Intervene and in review. The left pane shows the editable dossier text and its references; one reference is selected, and the right pane shows the source document with the cited passage highlighted in yellow.">
+        </picture>
+        <figcaption>A dossier with a citation selected and its source passage highlighted. Sample data.</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap" aria-labelledby="parts-h">
+      <h2 id="parts-h">The six-part dossier</h2>
+      <p class="narrow">Every dossier follows the format EUR/ERA already used for Project X-Ray, so officers read it the way they always have.</p>
+      <dl class="parts">
+        <div><dt>Part A: End of Day report summary</dt><dd>Three to five sentences an officer can drop straight into a daily report.</dd></div>
+        <div><dt>Part B: New law or amendment</dt><dd>Whether the proposal creates a new law or changes an existing one, and which.</dd></div>
+        <div><dt>Part C: Plain-language summary</dt><dd>What the proposal does, who it covers, and whether the U.S. should consider intervening.</dd></div>
+        <div><dt>Part D: Example impact</dt><dd>One concrete example of how it could affect a U.S. company or person.</dd></div>
+        <div><dt>Part E: References to the United States</dt><dd>Every passage that names the United States, quoted in full.</dd></div>
+        <div><dt>Part F: Bottom line</dt><dd>A rating against each U.S. foreign-policy priority, each with its reason and citation.</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap" aria-labelledby="rate-h">
+      <h2 id="rate-h">How a proposal is rated</h2>
+      <div class="narrow">
+        <p>Administrators keep a list of U.S. foreign-policy priorities, such as export controls, sanctions enforcement or digital platform rules, and give each a weight. Part F rates the proposal against each one on a scale from <span class="nowrap">-10</span> (seriously harms U.S. interests) to <span class="nowrap">+10</span> (strongly helps them).</p>
+        <p>Those ratings roll up into one overall rating. It starts from the strongest weighted effect, counts harms more heavily than benefits, then adjusts for the rest. The overall rating sets the flag:</p>
+      </div>
+      <table class="scale">
+        <thead><tr><th scope="col">Flag</th><th scope="col">Rating</th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+          <tr><td><span class="flag red">Intervene</span></td><td class="nowrap">-3 or lower</td><td>Likely to harm U.S. interests; worth raising with EU counterparts.</td></tr>
+          <tr><td><span class="flag amber">Monitor</span></td><td class="nowrap">-2 to -1</td><td>A minor concern to watch as the proposal moves.</td></tr>
+          <tr><td><span class="flag gray">No Impact</span></td><td class="nowrap">0</td><td>No meaningful effect on U.S. priorities.</td></tr>
+          <tr><td><span class="flag green">Favorable</span></td><td class="nowrap">+1 or higher</td><td>Lines up with U.S. interests.</td></tr>
+        </tbody>
+      </table>
+      <p class="narrow muted note">Administrators can move these cutoffs and change priorities as U.S. policy evolves. A change creates a new version, so older dossiers keep the priorities they were rated against.</p>
+    </section>
+
+    <section class="wrap" aria-labelledby="track-h">
+      <h2 id="track-h">After the email</h2>
+      <p class="narrow">A proposal is only the start of the EU legislative process. PXR 2.0 keeps checking EUR-Lex, tracks each proposal's stage from Commission proposal to adoption, and keeps a full timeline of Council and Parliament events, so officers can see which flagged proposals are moving.</p>
+      <p class="next"><a href="screens.html">See the screens →</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Project X-Ray 2.0 · CSE 120 Capstone, UC Merced, Fall 2026</p>
+      <p class="muted">A student project. This is not an official U.S. Department of State website.</p>
+    </div>
+  </footer>
+</body>
+</html>

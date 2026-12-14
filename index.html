@@ -30,13 +30,24 @@
 <body>
   <a class="skip" href="#about">Skip to the project summary</a>
 
-  <header class="hero">
+  <header class="topbar">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt="">PXR 2.0</a>
+      <ul class="navlinks wide-nav"><li><a href="./" aria-current="page">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="./#team-h">Team</a></li></ul>
+      <details class="menu">
+        <summary><span class="bars" aria-hidden="true"></span>Menu</summary>
+        <ul class="navlinks"><li><a href="./" aria-current="page">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="./#team-h">Team</a></li></ul>
+      </details>
+    </nav>
+  </header>
+
+  <div class="hero">
     <div class="wrap">
       <p class="eyebrow">Honey, I Shrunk the Proposals (CSE-414)</p>
       <h1>Project X-Ray 2.0</h1>
       <p class="tagline">Automating EU Legislative Analysis for Timely U.S. Diplomacy</p>
     </div>
-  </header>
+  </div>
 
   <main>
     <figure class="shot wrap">
@@ -61,6 +72,14 @@
         <li><span class="num" aria-hidden="true">3</span><div><h3>Verify</h3><p>Every claim links to the source passage; officers review and edit</p></div></li>
         <li><span class="num" aria-hidden="true">4</span><div><h3>Send</h3><p>Approved dossiers go out as one weekly email</p></div></li>
       </ol>
+    </section>
+
+    <section class="wrap" aria-labelledby="deeper-h">
+      <h2 id="deeper-h">Go deeper</h2>
+      <ul class="cards">
+        <li><a href="how-it-works.html"><h3>How it works →</h3><p>The full pipeline, the six-part dossier, and how a proposal earns its rating.</p></a></li>
+        <li><a href="screens.html"><h3>Screens →</h3><p>A tour of the app: cited dossiers, procedure tracking, the weekly email, analytics and more.</p></a></li>
+      </ul>
     </section>
 
     <section class="wrap" aria-labelledby="demo-h">
