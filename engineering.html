@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engineering | Project X-Ray 2.0</title>
+  <meta name="description" content="How PXR 2.0 is built: the architecture, the tech stack and why we chose it, the engineering practices behind it, and problems we solved along the way.">
+  <meta name="theme-color" content="#030B1F">
+  <link rel="canonical" href="https://projectxray414.github.io/engineering.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://projectxray414.github.io/engineering.html">
+  <meta property="og:title" content="Engineering | Project X-Ray 2.0">
+  <meta property="og:description" content="How PXR 2.0 is built: the architecture, the tech stack and why we chose it, the engineering practices behind it, and problems we solved along the way.">
+  <meta property="og:image" content="https://projectxray414.github.io/assets/web/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=14">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt="">PXR 2.0</a>
+      <ul class="navlinks wide-nav"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="engineering.html" aria-current="page">Engineering</a></li><li><a href="screens.html">Screens</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li></ul>
+      <details class="menu">
+        <summary><span class="bars" aria-hidden="true"></span>Menu</summary>
+        <ul class="navlinks"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="engineering.html" aria-current="page">Engineering</a></li><li><a href="screens.html">Screens</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li></ul>
+      </details>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page-head wrap">
+      <h1>Engineering</h1>
+      <p class="lead">How PXR 2.0 is built, why we picked each piece, and a few problems we solved along the way.</p>
+    </div>
+
+    <section class="wrap" aria-labelledby="arch-h">
+      <h2 id="arch-h">Architecture</h2>
+      <p class="muted">One proposal's path through the system, from publication in Brussels to an officer's inbox.</p>
+      <ol class="arch"><li><h3>EUR-Lex</h3><p>The EU's legislation site, checked every week for new Commission proposals.</p></li><li><h3>Weekly run</h3><p>A scheduled GitHub Actions job retrieves, parses and analyzes each new proposal.</p></li><li><h3>Claude API</h3><p>Writes the six-part dossier, citing the paragraphs it relies on.</p></li><li><h3>PostgreSQL</h3><p>Stores proposals, paragraphs, dossiers, citations and every review step.</p></li><li><h3>Review app</h3><p>React frontend and FastAPI backend where officers check, edit and approve.</p></li><li><h3>Microsoft Graph</h3><p>Sends the approved dossiers as one weekly email.</p></li></ol>
+    </section>
+
+    <section class="wrap" aria-labelledby="stack-h">
+      <h2 id="stack-h">The stack, and why</h2>
+      <dl class="stack"><div><dt>Frontend</dt><dd><p class="tech">React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, Tiptap</p><p>The API client is generated from the backend's OpenAPI schema, so the frontend and the API can't drift apart. Tiptap lets officers edit a dossier like a document.</p></dd></div><div><dt>Backend</dt><dd><p class="tech">Python 3.12, FastAPI, SQLAlchemy, Alembic</p><p>Python suits the parsing and AI work. FastAPI publishes the schema that acts as the contract with the frontend. Database migrations run on every start and are checked in CI.</p></dd></div><div><dt>Database</dt><dd><p class="tech">PostgreSQL on Neon</p><p>Neon's free plan doesn't expire. Staging first ran on Render's free PostgreSQL, which expires after 30 days.</p></dd></div><div><dt>AI</dt><dd><p class="tech">Claude API (Claude Opus 5.5) behind a provider adapter</p><p>Chosen in the team's model decision record. The adapter has mock, record and live modes, so tests replay recorded answers instead of paying for new ones.</p></dd></div><div><dt>Email</dt><dd><p class="tech">Microsoft Graph</p><p>Sends over HTTPS from Microsoft accounts like the ones the State Department already uses, and still works where email ports are blocked.</p></dd></div><div><dt>Sign-in</dt><dd><p class="tech">Invite-only accounts, server-side sessions, Argon2id passwords</p><p>A small, known group of users. Single sign-on with State Department systems was out of scope for one semester.</p></dd></div><div><dt>Hosting</dt><dd><p class="tech">Docker image on Render, scheduled jobs in GitHub Actions</p><p>One image serves both the API and the frontend. Staging and production are separate services, each with its own database.</p></dd></div><div><dt>Testing</dt><dd><p class="tech">pytest, Vitest, Playwright with axe</p><p>The backend must keep at least 90% test coverage. End-to-end tests drive the real app, including on phone screens.</p></dd></div></dl>
+    </section>
+
+    <section class="wrap" aria-labelledby="prac-h">
+      <h2 id="prac-h">How we work</h2>
+      <ul class="practices"><li><h3>No paid AI calls in CI</h3><p>Every test runs against recorded Claude answers. The app refuses to make paid calls in CI unless a step opts in explicitly, and only the weekly run does.</p></li><li><h3>A citation gate</h3><p>A draft is rejected and retried, up to three attempts, if a part is missing or a citation points nowhere. In a hand check of the reference run, all 77 quoted passages were found in the source and no claim contradicted it.</p></li><li><h3>Spending limits</h3><p>Each dossier's cost is estimated before any call, using the same chunking the real run uses. Anything over the limit is refused, and there are caps per run and per week.</p></li><li><h3>Reviews before merge</h3><p>No one pushes straight to the shared branches. Changes to prompts, retrieval, email, storage, sign-in or deployment also need the tech lead's approval.</p></li><li><h3>Security in the pipeline</h3><p>Secret scanning, dependency audits and container image scans run in CI. The app sanitizes source documents, protects forms against cross-site requests and keeps encrypted daily backups.</p></li><li><h3>Accessibility tests</h3><p>An automated scan checks every page in light, dark and high-contrast themes, alongside layout tests on laptop, tablet and phone sizes.</p></li></ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="story-h">
+      <h2 id="story-h">Problems we ran into</h2>
+      <ul class="stories"><li><span class="tag">Staging</span><h3>A free host that sleeps, and blocks email</h3><p><b>Problem.</b> Our staging server ran on a free hosting tier that sleeps after 15 idle minutes, stops work when it redeploys, and blocks outgoing email ports.</p><p><b>What we did.</b> We moved the weekly run into GitHub Actions so the web server plays no part in it, and sent email through Microsoft Graph over HTTPS instead of SMTP. Production runs separately and doesn't share these limits.</p></li><li><span class="tag">Database</span><h3>A connection closed mid-run</h3><p><b>Problem.</b> After staging moved to a new database host, the weekly run failed: the host closed a connection that sat idle inside a transaction during a long EUR-Lex search.</p><p><b>What we did.</b> The run now commits before the search, and a test fails if any transaction is left open while it waits.</p></li><li><span class="tag">CI</span><h3>Jobs that vanished before they started</h3><p><b>Problem.</b> About 14% of CI jobs on the shared course runners died during setup with no log, so a red check often wasn't a real failure.</p><p><b>What we did.</b> A small experiment isolated the cause: each of three setup steps was fine alone, but together they lost most runners. We reported it to course staff with the evidence.</p></li><li><span class="tag">AI quality</span><h3>Citations that checked out but still misled</h3><p><b>Problem.</b> A hand review found dossiers where every citation was valid, yet one claim leaned on an introductory recital that the binding article contradicted.</p><p><b>What we did.</b> The second version of the prompt quotes or paraphrases instead of splicing fragments together, and bases findings on the articles rather than the recitals.</p></li><li><span class="tag">Cost</span><h3>One long proposal, many calls</h3><p><b>Problem.</b> Long proposals are split into chunks, so a single dossier could cost far more than the usual few tens of cents.</p><p><b>What we did.</b> The cost is estimated up front from the same chunking logic, and the run refuses any dossier over the limit before spending anything.</p></li></ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="eng-num-h">
+      <h2 id="eng-num-h">In numbers</h2>
+      <ul class="tiles"><li><b>$0.27</b><span>average cost of one dossier in testing</span></li><li><b>700 to 950</b><span>words in a typical dossier</span></li><li><b>3</b><span>attempts to pass the citation gate</span></li><li><b>90%</b><span>minimum backend test coverage</span></li></ul>
+      <p class="next"><a href="stats.html">More on the Numbers page →</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Project X-Ray 2.0 · CSE 120 Capstone, UC Merced, Fall 2026</p>
+      <p class="muted">A student project. This is not an official U.S. Department of State website.</p>
+    </div>
+  </footer>
+</body>
+</html>
