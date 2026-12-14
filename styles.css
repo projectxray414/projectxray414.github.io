@@ -204,6 +204,7 @@ footer p { margin: 0.25rem 0; }
   .steps li { flex-direction: column; }
   .team { grid-template-columns: repeat(5, 1fr); }
   .flow { grid-template-columns: repeat(3, 1fr); }
+  .cards { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* A subtle fade-in, skipped for anyone who asks for less motion. */
@@ -259,3 +260,69 @@ footer p { margin: 0.25rem 0; }
 .logos a:focus-visible { outline-color: #1f6fd1; }
 @media (prefers-reduced-motion: reduce) { .logos a { transition: none; } .logos a:hover { transform: none; } }
 .eyebrow a { display: inline-block; padding: 0.3rem 0; }
+
+/* By the numbers */
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+.tiles li { padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.tiles b { display: block; color: var(--heading); font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tiles span { color: var(--muted); font-size: 0.9375rem; }
+
+.chart-frame { position: relative; margin-top: 2.25rem; padding-left: 3rem; }
+.yaxis { position: absolute; left: 0; right: 0; top: 0; height: 240px; pointer-events: none; }
+.yaxis span {
+  position: absolute; left: 0; right: 0; height: 0; border-bottom: 1px solid var(--line);
+  font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.yaxis span:first-child { border-bottom-color: #3a4f72; }
+.yaxis span::before { content: attr(data-v); position: absolute; left: 0; bottom: 3px; }
+.chart {
+  list-style: none; margin: 0; padding: 0; position: relative; height: 240px;
+  display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 4px; align-items: end;
+}
+.col { position: relative; height: 100%; cursor: default; }
+.col:focus-visible { outline-offset: 2px; }
+.bar {
+  position: absolute; left: 12%; right: 12%; bottom: 0; height: max(var(--h), 2px);
+  background: #2ea8d6; border-radius: 4px 4px 0 0;
+}
+.col:hover .bar, .col:focus .bar { background: #63d3f2; }
+.val { position: absolute; left: 0; right: 0; bottom: calc(var(--h) + 4px); text-align: center; font-size: 0.8125rem; color: var(--heading); font-weight: 700; }
+.tip {
+  display: none; position: absolute; z-index: 2; bottom: calc(var(--h) + 10px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 220px; padding: 0.45rem 0.65rem; background: #f4f7fb; color: #030b1f;
+  border-radius: 6px; font-size: 0.8125rem; line-height: 1.4; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.col.start .tip { left: 0; transform: none; }
+.col.end .tip { left: auto; right: 0; transform: none; }
+.col:hover .tip, .col:focus .tip { display: block; }
+.col:hover .val, .col:focus .val { visibility: hidden; }
+.bands {
+  list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 4px;
+  font-size: 0.8125rem; color: var(--muted);
+}
+.bands li { border-top: 2px solid var(--line); padding-top: 0.3rem; text-align: center; }
+.table-view { margin-top: 1rem; }
+.table-view summary { cursor: pointer; color: var(--accent); display: inline-block; padding: 0.3rem 0; }
+
+.lines { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.lines li { display: grid; grid-template-columns: 8.5rem 1fr 4.5rem; gap: 0.75rem; align-items: center; }
+.lname { font-size: 0.9375rem; }
+.ltrack { height: 14px; }
+.lbar { display: block; height: 100%; background: #2ea8d6; border-radius: 0 4px 4px 0; min-width: 2px; }
+.lval { text-align: right; font-variant-numeric: tabular-nums; color: var(--heading); }
+
+.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.releases li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.releases b { color: var(--heading); }
+.releases span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 480px) {
+  .chart-frame { padding-left: 2.4rem; }
+  .bands { font-size: 0.6875rem; }
+  .lines li { grid-template-columns: 6.5rem 1fr 3.6rem; gap: 0.5rem; }
+}
+@media (min-width: 700px) {
+  .tiles { grid-template-columns: repeat(4, 1fr); }
+  .releases { grid-template-columns: repeat(5, 1fr); }
+  .releases li { flex-direction: column; gap: 0.1rem; }
+}
