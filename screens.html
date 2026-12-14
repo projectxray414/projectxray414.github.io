@@ -17,7 +17,7 @@
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" as="image" href="assets/web/screens/dossier-800.webp" imagesrcset="assets/web/screens/dossier-800.webp 800w, assets/web/screens/dossier-1600.webp 1600w" imagesizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -25,10 +25,10 @@
   <header class="topbar">
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt="">PXR 2.0</a>
-      <ul class="navlinks wide-nav"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html" aria-current="page">Screens</a></li><li><a href="./#team-h">Team</a></li></ul>
+      <ul class="navlinks wide-nav"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html" aria-current="page">Screens</a></li><li><a href="team.html">Team</a></li></ul>
       <details class="menu">
         <summary><span class="bars" aria-hidden="true"></span>Menu</summary>
-        <ul class="navlinks"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html" aria-current="page">Screens</a></li><li><a href="./#team-h">Team</a></li></ul>
+        <ul class="navlinks"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html" aria-current="page">Screens</a></li><li><a href="team.html">Team</a></li></ul>
       </details>
     </nav>
   </header>
@@ -36,65 +36,72 @@
   <main id="main">
     <div class="page-head wrap">
       <h1>Screens</h1>
-      <p class="lead">A tour of PXR 2.0 in dark mode. All proposals are real EUR-Lex documents; the dossiers, priorities, accounts and costs are sample data made for this showcase.</p>
+      <p class="lead">A tour of PXR 2.0 in dark mode, cropped to the part that matters; each links to the full screen. All proposals are real EUR-Lex documents; the dossiers, priorities, accounts and costs are sample data made for this showcase.</p>
     </div>
 
     <div class="wrap gallery">
       <section aria-labelledby="dossier-h">
         <h2 id="dossier-h">Cited dossier</h2>
-        <p class="muted">Reviewers read the dossier beside the proposal itself. Selecting a reference highlights the exact passage it came from.</p>
+        <p class="muted">Reviewers read the dossier beside the proposal itself. Selecting a reference (1) highlights the exact passage it came from in the proposal (2).</p>
         <picture>
           <source type="image/webp" srcset="assets/web/screens/dossier-800.webp 800w, assets/web/screens/dossier-1600.webp 1600w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-          <img src="assets/web/screens/dossier-1600.webp" width="1600" height="1000" fetchpriority="high" alt="A dossier rated minus 8, flagged Intervene and in review. The left pane shows the editable dossier text and its references; one reference is selected, and the right pane shows the source document with the cited passage highlighted in yellow.">
+          <img src="assets/web/screens/dossier-1600.webp" width="1600" height="965" fetchpriority="high" alt="A dossier rated minus 8, flagged Intervene and in review. The left pane shows the editable dossier text and its references; a reference marked 1 is selected, and the right pane shows the source document with the cited passage highlighted in yellow and marked 2.">
         </picture>
+        <p class="full"><a href="assets/web/screens/full/dossier.webp">View the full screen<span class="sr"> for Cited dossier</span></a></p>
       </section>
       <section aria-labelledby="procedure-h">
         <h2 id="procedure-h">Procedure tracking</h2>
         <p class="muted">Each proposal's progress through the EU legislative process, from Commission proposal to adoption, with every Council and Parliament event.</p>
         <picture>
           <source type="image/webp" srcset="assets/web/screens/procedure-800.webp 800w, assets/web/screens/procedure-1600.webp 1600w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-          <img src="assets/web/screens/procedure-1600.webp" width="1600" height="1000" loading="lazy" alt="A procedure page for a methane emissions regulation. A progress line shows five stages from Commission proposal to Adopted, with dates, and below it a timeline of Council and Parliament events in November 2026.">
+          <img src="assets/web/screens/procedure-1600.webp" width="1600" height="905" loading="lazy" alt="A procedure's status for a methane emissions regulation. A progress line shows five stages from Commission proposal to Adopted, with dates, and below it a timeline of Council and Parliament events in November 2026.">
         </picture>
+        <p class="full"><a href="assets/web/screens/full/procedure.webp">View the full screen<span class="sr"> for Procedure tracking</span></a></p>
       </section>
       <section aria-labelledby="email-h">
         <h2 id="email-h">Weekly email</h2>
         <p class="muted">Approved dossiers go out as one email, each attached as a PDF. Officers pick the mailing lists and can edit the subject and text.</p>
         <picture>
-          <source type="image/webp" srcset="assets/web/screens/email-800.webp 800w, assets/web/screens/email-1600.webp 1600w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-          <img src="assets/web/screens/email-1600.webp" width="1600" height="1000" loading="lazy" alt="The Weekly Email page. It shows the sender address, a recipient field, the subject line for the week of 2026-12-14, a plain-text message listing two dossiers with their flags and EUR-Lex links, and two attached dossier PDFs.">
+          <source type="image/webp" srcset="assets/web/screens/email-800.webp 800w, assets/web/screens/email-1600.webp 1340w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
+          <img src="assets/web/screens/email-1600.webp" width="1340" height="1315" loading="lazy" alt="The Weekly Email page. It shows the sender address, a recipient field, the subject line for the week of 2026-12-14, a plain-text message listing the dossiers with their flags and EUR-Lex links, and an attached dossier PDF.">
         </picture>
+        <p class="full"><a href="assets/web/screens/full/email.webp">View the full screen<span class="sr"> for Weekly email</span></a></p>
       </section>
       <section aria-labelledby="archive-h">
         <h2 id="archive-h">Archive</h2>
         <p class="muted">Every dossier that has been sent, searchable by title, CELEX number, tag, rating and legislative stage.</p>
         <picture>
           <source type="image/webp" srcset="assets/web/screens/archive-800.webp 800w, assets/web/screens/archive-1600.webp 1600w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-          <img src="assets/web/screens/archive-1600.webp" width="1600" height="1000" loading="lazy" alt="The Archive page listing 85 sent proposals in a table with flag, CELEX number, title, publication date, rating, topic tags, stage and the date and lists each was sent to. Search, date, rating and stage filters sit above the table.">
+          <img src="assets/web/screens/archive-1600.webp" width="1600" height="1092" loading="lazy" alt="The Archive page: 85 sent proposals in a table with flag, CELEX number, title, publication date, rating, topic tags, stage and the date and lists each was sent to. Search, date, rating and stage filters sit above the table.">
         </picture>
+        <p class="full"><a href="assets/web/screens/full/archive.webp">View the full screen<span class="sr"> for Archive</span></a></p>
       </section>
       <section aria-labelledby="analytics-h">
         <h2 id="analytics-h">Analytics</h2>
         <p class="muted">What the pipeline costs each week, and how proposals at each legislative stage line up with their ratings.</p>
         <picture>
           <source type="image/webp" srcset="assets/web/screens/analytics-800.webp 800w, assets/web/screens/analytics-1600.webp 1600w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-          <img src="assets/web/screens/analytics-1600.webp" width="1600" height="1000" loading="lazy" alt="The Analytics page. A stacked bar chart shows weekly cost over 12 weeks, about 106 dollars in total, split by type of work. Below, a bar chart shows how many proposals at each legislative stage were flagged Intervene.">
+          <img src="assets/web/screens/analytics-1600.webp" width="1600" height="631" loading="lazy" alt="The Analytics cost chart: stacked weekly bars over 12 weeks, about 106 dollars in total, split by type of work such as weekly runs, regenerations and priority scans.">
         </picture>
+        <p class="full"><a href="assets/web/screens/full/analytics.webp">View the full screen<span class="sr"> for Analytics</span></a></p>
       </section>
       <section aria-labelledby="runs-h">
         <h2 id="runs-h">Run history</h2>
         <p class="muted">Each weekly run, with how many proposals it found, how many dossiers it wrote, what it cost and how long it took.</p>
         <picture>
           <source type="image/webp" srcset="assets/web/screens/runs-800.webp 800w, assets/web/screens/runs-1600.webp 1600w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-          <img src="assets/web/screens/runs-1600.webp" width="1600" height="1000" loading="lazy" alt="The Run History page. A table lists 13 runs from 2026-09-21 to 2026-12-11, twelve scheduled and one manual, all succeeded, with proposal and dossier counts, cost, duration and failed steps.">
+          <img src="assets/web/screens/runs-1600.webp" width="1600" height="692" loading="lazy" alt="The Run History page. A table lists the most recent runs, one manual and the rest scheduled, all succeeded, with proposal and dossier counts, cost, duration and failed steps.">
         </picture>
+        <p class="full"><a href="assets/web/screens/full/runs.webp">View the full screen<span class="sr"> for Run history</span></a></p>
       </section>
       <section aria-labelledby="priorities-h">
         <h2 id="priorities-h">Priorities</h2>
         <p class="muted">Administrators manage the U.S. priorities dossiers are rated against, their weights, and where each flag begins.</p>
         <picture>
-          <source type="image/webp" srcset="assets/web/screens/priorities-800.webp 800w, assets/web/screens/priorities-1600.webp 1600w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-          <img src="assets/web/screens/priorities-1600.webp" width="1600" height="1000" loading="lazy" alt="The Priorities page. Sections for sources, suggestions and flag thresholds sit beside a list of weighted priorities such as tariffs and trade remedies, public procurement access, digital platform rules and Russia sanctions enforcement, each with a weight slider.">
+          <source type="image/webp" srcset="assets/web/screens/priorities-800.webp 800w, assets/web/screens/priorities-1600.webp 1512w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
+          <img src="assets/web/screens/priorities-1600.webp" width="1512" height="607" loading="lazy" alt="The Priorities page. A list of weighted priorities, version 2, such as tariffs and trade remedies, public procurement access, digital platform rules and Russia sanctions enforcement, each with a description and a weight slider set to 5.">
         </picture>
+        <p class="full"><a href="assets/web/screens/full/priorities.webp">View the full screen<span class="sr"> for Priorities</span></a></p>
       </section>
       <p class="next"><a href="how-it-works.html">How it works →</a></p>
     </div>

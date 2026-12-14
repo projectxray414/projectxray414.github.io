@@ -219,3 +219,43 @@ footer p { margin: 0.25rem 0; }
 }
 .gallery { margin-top: 3rem; }
 [id] { scroll-margin-top: 72px; }
+.full { margin: 0.6rem 0 0; font-size: 0.9375rem; }
+.full a { display: inline-block; padding: 0.3rem 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Team cards link to each member's page. */
+.member { display: block; color: inherit; text-decoration: none; }
+.member img { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.member:hover img { box-shadow: 0 0 0 2px var(--accent); }
+.member:hover h3, .member:hover h2 { color: var(--accent); }
+.team-page { margin-top: 2.5rem; }
+.team-page h2 { font-size: 1.0625rem; margin: 0; }
+.links { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.links a {
+  display: inline-block; padding: 0.35rem 0.75rem; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); font-size: 0.9375rem; text-decoration: none;
+}
+.links a:hover { border-color: var(--accent); }
+
+/* Member page */
+.person { display: grid; gap: 1.5rem; padding-top: 3rem; align-items: center; }
+.person img { width: min(260px, 70%); aspect-ratio: 1; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); }
+.person h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); }
+.person .focus { font-size: 1.125rem; margin: 0.6rem 0 0; }
+.person .role { color: var(--accent); margin: 0.15rem 0 0; }
+.person .links { margin-top: 1rem; }
+.narrow-left > * { max-width: 760px; }
+.work { margin: 0; padding-left: 1.2rem; }
+.work li { margin-bottom: 0.6rem; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; font-weight: 700; }
+.pager a { display: inline-block; padding: 0.3rem 0; }
+@media (min-width: 700px) {
+  .person { grid-template-columns: auto 1fr; gap: 2.5rem; }
+  .person img { width: 240px; }
+}
+@media (prefers-reduced-motion: reduce) { .member img { transition: none; } }
+.logos a { display: block; border-radius: 8px; transition: transform 0.15s ease; }
+.logos a:hover { transform: translateY(-2px); }
+.logos a:focus-visible { outline-color: #1f6fd1; }
+@media (prefers-reduced-motion: reduce) { .logos a { transition: none; } .logos a:hover { transform: none; } }
+.eyebrow a { display: inline-block; padding: 0.3rem 0; }
