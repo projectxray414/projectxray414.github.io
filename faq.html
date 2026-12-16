@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questions | Project X-Ray 2.0</title>
+  <meta name="description" content="Common questions about PXR 2.0, and plain definitions of the EU and project terms used on this site.">
+  <meta name="theme-color" content="#030B1F">
+  <link rel="canonical" href="https://projectxray414.github.io/faq.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://projectxray414.github.io/faq.html">
+  <meta property="og:title" content="Questions | Project X-Ray 2.0">
+  <meta property="og:description" content="Common questions about PXR 2.0, and plain definitions of the EU and project terms used on this site.">
+  <meta property="og:image" content="https://projectxray414.github.io/assets/web/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=17">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt="">PXR 2.0</a>
+      <ul class="navlinks wide-nav"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="play.html">Play</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li><li><a href="faq.html" aria-current="page">FAQ</a></li></ul>
+      <details class="menu">
+        <summary><span class="bars" aria-hidden="true"></span>Menu</summary>
+        <ul class="navlinks"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="play.html">Play</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li><li><a href="faq.html" aria-current="page">FAQ</a></li></ul>
+      </details>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page-head wrap">
+      <h1>Questions</h1>
+      <p class="lead">The questions people ask us most, and plain definitions of the terms used across this site. Select a question to see its answer.</p>
+      <ul class="toc"><li><a href="#project-h">The project</a></li><li><a href="#ai-h">The AI</a></li><li><a href="#build-h">How we built it</a></li><li><a href="#terms-h">Terms</a></li></ul>
+    </div>
+
+    <section class="wrap" aria-labelledby="project-h">
+      <div class="qa-group">
+        <h2 id="project-h">The project</h2>
+        <ul class="qa">
+          <li><details><summary>What is Project X-Ray?</summary><div class="answer"><p>Project X-Ray (PXR) is how the Office of European Union and Regional Affairs (EUR/ERA), the State Department's EU desk, keeps up with new EU laws. Staff condense each new European Commission proposal into a short dossier that diplomats can act on. Until now that was done by hand. PXR 2.0 is our automated version.</p></div></details></li>
+          <li><details><summary>Why does the State Department follow EU laws?</summary><div class="answer"><p>EU rules often reach beyond Europe. A rule for companies that sell in the EU applies to U.S. companies too, and EU trade, sanctions and technology rules can help or undercut U.S. foreign-policy goals. The best time to raise a concern is while a law is still being drafted, which is why PXR looks at proposals, not finished laws.</p></div></details></li>
+          <li><details><summary>Who uses PXR 2.0?</summary><div class="answer"><p>Staff at EUR/ERA. It's sized for their real workload: about 20 users, and roughly 2 to 20 new proposals a week, each 10 to 250 pages long. Officers review and approve dossiers; admins also send the weekly email and manage priorities, mailing lists and accounts.</p></div></details></li>
+          <li><details><summary>Is this an official State Department tool?</summary><div class="answer"><p>No. PXR 2.0 is a student capstone project built for EUR/ERA through Diplomacy Lab, a program that pairs State Department offices with university courses. This website is ours, not the Department's. We delivered the app with a standard operating procedure, a user guide, an admin guide and a troubleshooting guide so the office can run it.</p></div></details></li>
+          <li><details><summary>Is the data on this site real?</summary><div class="answer"><p>The proposals in the screenshots are real EUR-Lex documents. The dossiers, ratings, priorities, accounts and costs are sample data we made for this showcase. The proposals in the <a href="play.html">game</a> are made up.</p></div></details></li>
+          <li><details><summary>Can I try the app?</summary><div class="answer"><p>Not publicly: accounts are invite-only, for EUR/ERA staff. You can <a href="screens.html">tour the screens</a>, <a href="play.html">try rating proposals yourself</a>, or ask us for a live demo at our poster.</p></div></details></li>
+        </ul>
+      </div>
+
+      <div class="qa-group">
+        <h2 id="ai-h">The AI</h2>
+        <ul class="qa">
+          <li><details><summary>Does the AI make the decisions?</summary><div class="answer"><p>No. Claude drafts each dossier and rates the proposal against each U.S. priority, but a person reads, edits and approves every dossier before anything is sent. The overall rating isn't the model's choice either: a fixed rule in our code combines the per-priority ratings, so it's consistent and easy to change.</p></div></details></li>
+          <li><details><summary>How do you know it isn't making things up?</summary><div class="answer"><p>Every claim has to cite the paragraph it comes from. A draft with missing parts or uncited ratings is rejected and retried, and a citation that doesn't match the source is marked Unverified for the officer to check. Clicking any citation highlights the passage in the proposal. In a hand check of our reference run, all 77 quoted passages were found in the source and no claim contradicted it. We also tested the new dossiers against a set of past PXR 1.0 dossiers.</p></div></details></li>
+          <li><details><summary>Which AI model does it use?</summary><div class="answer"><p>Claude Opus 5.5, through the Claude API. It sits behind an adapter, so tests replay recorded answers instead of paying for new ones, and the model could be swapped later.</p></div></details></li>
+          <li><details><summary>What does it cost to run?</summary><div class="answer"><p>About $0.27 per dossier on average in testing. Each dossier's cost is estimated before any call, and there are limits per dossier, per run and per week. A weekly run writes at most 10 dossiers; any others wait for the next run.</p></div></details></li>
+          <li><details><summary>How is a proposal rated?</summary><div class="answer"><p>Each U.S. priority gets a rating from -10 to +10, and those combine into one overall rating that sets the flag: Intervene, Monitor, No Impact or Favorable. <a href="how-it-works.html#rate-h">How it works</a> has a worked example, and the <a href="play.html">game</a> lets you try it.</p></div></details></li>
+        </ul>
+      </div>
+
+      <div class="qa-group">
+        <h2 id="build-h">How we built it</h2>
+        <ul class="qa">
+          <li><details><summary>Who built it, and how long did it take?</summary><div class="answer"><p><a href="team.html">Five UC Merced students</a> in CSE 120, Software Engineering, over the Fall 2026 semester: four sprints from October to December. <a href="stats.html">The numbers page</a> shows the work week by week.</p></div></details></li>
+          <li><details><summary>What did you leave out?</summary><div class="answer"><p>Some things were out of scope for one semester: single sign-on with State Department systems, classified data, analyzing Council and Parliament documents, translation, and hosting on Department systems. PXR 2.0 tracks each proposal's stage through Council and Parliament, but only analyzes the Commission's proposal text.</p></div></details></li>
+          <li><details><summary>What's it built with?</summary><div class="answer"><p>A React and TypeScript frontend, a Python and FastAPI backend, PostgreSQL, the Claude API, Docker and GitHub Actions. <a href="engineering.html">Engineering</a> explains why we picked each one.</p></div></details></li>
+          <li><details><summary>I have a question that isn't here.</summary><div class="answer"><p>Come find us at our poster, or email any of us from the <a href="team.html">Team page</a>.</p></div></details></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="terms-h">
+      <h2 id="terms-h">Terms</h2>
+      <dl class="terms">
+        <div><dt>European Commission</dt><dd>The EU's executive branch. It writes and proposes new EU laws.</dd></div>
+        <div><dt>Legislative proposal</dt><dd>A draft law from the Commission. The European Parliament and the Council, made up of member-state governments, both have to agree before it becomes law.</dd></div>
+        <div><dt>EUR-Lex</dt><dd>The EU's official website for its laws and legal documents. PXR 2.0 checks it every week for new proposals.</dd></div>
+        <div><dt>CELEX number</dt><dd>The ID EUR-Lex gives each document, such as 52026PC1183: a 5 for a preparatory document, the year, PC for a Commission proposal, and a number.</dd></div>
+        <div><dt>Recital and article</dt><dd>Recitals are the introductory "whereas" paragraphs that explain why a law exists. Articles are the binding rules. PXR bases its findings on the articles.</dd></div>
+        <div><dt>EUR/ERA</dt><dd>The Office of European Union and Regional Affairs, in the State Department's Bureau of European and Eurasian Affairs. Our client.</dd></div>
+        <div><dt>Dossier</dt><dd>PXR's short analysis of one proposal, in <a href="how-it-works.html#parts-h">six parts</a>.</dd></div>
+        <div><dt>Priority</dt><dd>A U.S. foreign-policy goal, such as sanctions enforcement, that proposals are rated against. Admins set the list and how much each counts.</dd></div>
+        <div><dt>Rating and flag</dt><dd>A rating runs from -10 (seriously harms U.S. interests) to +10 (strongly helps them). The overall rating sets the flag: Intervene, Monitor, No Impact or Favorable.</dd></div>
+        <div><dt>Citation</dt><dd>A link from a claim in the dossier to the paragraph of the proposal it rests on. One that can't be matched to the source is marked Unverified.</dd></div>
+        <div><dt>Legislative stage</dt><dd>Where a proposal is in the EU process, from Commission proposal to adoption. PXR 2.0 keeps tracking it after the email goes out.</dd></div>
+        <div><dt>Diplomacy Lab</dt><dd>A State Department program that brings real policy problems into university courses. PXR 2.0 is a Diplomacy Lab project.</dd></div>
+      </dl>
+      <p class="next"><a href="./">Back to the overview →</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Project X-Ray 2.0 · CSE 120 Capstone, UC Merced, Fall 2026</p>
+      <p class="muted">A student project. This is not an official U.S. Department of State website.</p>
+    </div>
+  </footer>
+</body>
+</html>
