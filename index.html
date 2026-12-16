@@ -25,7 +25,7 @@
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" as="image" href="assets/web/dashboard-1000.webp" imagesrcset="assets/web/dashboard-1000.webp 1000w, assets/web/dashboard-2000.webp 2000w" imagesizes="(min-width: 1140px) 1100px, calc(100vw - 40px)" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -33,10 +33,10 @@
   <header class="topbar">
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt="">PXR 2.0</a>
-      <ul class="navlinks wide-nav"><li><a href="./" aria-current="page">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="screens.html">Screens</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li></ul>
+      <ul class="navlinks wide-nav"><li><a href="./" aria-current="page">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="play.html">Play</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li><li><a href="faq.html">FAQ</a></li></ul>
       <details class="menu">
         <summary><span class="bars" aria-hidden="true"></span>Menu</summary>
-        <ul class="navlinks"><li><a href="./" aria-current="page">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="screens.html">Screens</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li></ul>
+        <ul class="navlinks"><li><a href="./" aria-current="page">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="play.html">Play</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li><li><a href="faq.html">FAQ</a></li></ul>
       </details>
     </nav>
   </header>
@@ -46,6 +46,7 @@
       <p class="eyebrow">Honey, I Shrunk the Proposals (CSE-414)</p>
       <h1>Project X-Ray 2.0</h1>
       <p class="tagline">Automating EU Legislative Analysis for Timely U.S. Diplomacy</p>
+      <div class="btns"><a class="btn primary" href="how-it-works.html">How it works</a><a class="btn" href="play.html">Play: be the analyst</a></div>
     </div>
   </div>
 
@@ -60,8 +61,15 @@
     </figure>
 
     <section id="about" class="wrap narrow" aria-labelledby="about-h">
-      <h2 id="about-h">About</h2>
-      <p>The Office of European Union and Regional Affairs (EUR/ERA) at the U.S. Department of State tracks hundreds of European Commission legislative proposals each year. Its original Project X-Ray analysis meant copying legislative text into AI tools and emailing the results by hand. PXR 2.0 automates that work: every week, the web dashboard retrieves new proposals from EUR-Lex and uses the Claude API to draft a dossier rating each one's impact on U.S. foreign-policy priorities. Every claim links back to the passage it came from, so officers can verify, edit and approve each dossier before it goes out in a single weekly email. Administrators can adjust the priorities and the cutoffs for each flag as U.S. policy evolves.</p>
+      <h2 id="about-h">Why it matters</h2>
+      <p>EU laws reach well beyond Europe. A rule for companies that sell in the EU applies to U.S. companies too, and EU trade, sanctions and technology rules can help or undercut U.S. foreign-policy goals. The best time to raise a concern is while a law is still being drafted, but the European Commission proposes hundreds of laws a year, many of them hundreds of pages long.</p>
+      <p>The Office of European Union and Regional Affairs (EUR/ERA), the State Department's EU desk, built Project X-Ray to condense each proposal into a short dossier diplomats can act on. The work was manual: staff copied text from EUR-Lex into AI tools, checked the output and emailed the results by hand.</p>
+    </section>
+
+    <section class="wrap narrow" aria-labelledby="what-h">
+      <h2 id="what-h">What PXR 2.0 does</h2>
+      <p>PXR 2.0 automates that work. Every week, the web dashboard retrieves new proposals from EUR-Lex and uses the Claude API to draft a dossier rating each one's impact on U.S. foreign-policy priorities. Every claim links back to the passage it came from, so officers can verify, edit and approve each dossier before it goes out in a single weekly email. Administrators can adjust the priorities and the cutoffs for each flag as U.S. policy evolves.</p>
+      <p>The AI drafts; people decide. Nothing is sent until an officer has approved it.</p>
     </section>
 
     <section class="wrap" aria-labelledby="how-h">
@@ -74,13 +82,29 @@
       </ol>
     </section>
 
+    <section class="wrap" aria-labelledby="results-h">
+      <h2 id="results-h">Results</h2>
+      <ul class="tiles"><li><b>77 of 77</b><span>quoted passages found in the source in a hand check</span></li><li><b>$0.27</b><span>average cost of one dossier in testing</span></li><li><b>10 to 250</b><span>pages per proposal, the range it's built for</span></li><li><b>6 parts</b><span>in every dossier, in the format EUR/ERA already used</span></li></ul>
+      <p class="muted note">We also tested the new dossiers against a reference set of past PXR 1.0 dossiers written by the office.</p>
+    </section>
+
+    <section class="wrap" aria-labelledby="play-h">
+      <div class="promo">
+        <h2 id="play-h">Can you spot a risky proposal?</h2>
+        <p>Read five made-up EU proposals and pick the flag PXR 2.0 would give each one. It takes about two minutes.</p>
+        <div class="btns"><a class="btn primary" href="play.html">Play: be the analyst</a></div>
+      </div>
+    </section>
+
     <section class="wrap" aria-labelledby="deeper-h">
       <h2 id="deeper-h">Go deeper</h2>
-      <ul class="cards">
+      <ul class="cards six">
         <li><a href="how-it-works.html"><h3>How it works →</h3><p>The full pipeline, the six-part dossier, and how a proposal earns its rating.</p></a></li>
-        <li><a href="engineering.html"><h3>Engineering →</h3><p>The architecture, the stack and why we chose it, and problems we solved.</p></a></li>
         <li><a href="screens.html"><h3>Screens →</h3><p>A tour of the app: cited dossiers, procedure tracking, the weekly email, analytics and more.</p></a></li>
+        <li><a href="play.html"><h3>Play →</h3><p>Be the analyst: rate five made-up proposals and see how PXR 2.0 would flag them.</p></a></li>
+        <li><a href="engineering.html"><h3>Engineering →</h3><p>The architecture, the stack and why we chose it, and problems we solved.</p></a></li>
         <li><a href="stats.html"><h3>By the numbers →</h3><p>Pull requests, reviews, tests and releases from one semester of building.</p></a></li>
+        <li><a href="faq.html"><h3>Questions →</h3><p>Answers to what people ask us most, and plain definitions of the terms.</p></a></li>
       </ul>
     </section>
 
@@ -116,7 +140,7 @@
         <li><a class="member" href="team/natalia.html"><img src="assets/web/natalia.webp" width="400" height="400" loading="lazy" alt=""><h3>Natalia Granillo</h3></a><p>Back-End, Testing &amp; QA</p></li>
         <li><a class="member" href="team/shane.html"><img src="assets/web/shane.webp" width="400" height="400" loading="lazy" alt=""><h3>Shane Cowell</h3></a><p>Front-End, Database</p><p class="role">Team Coordinator</p></li>
       </ul>
-      <p class="contact"><a href="team.html">Contact the team →</a></p>
+      <p class="contact"><a href="team.html">Meet the team →</a></p>
     </section>
 
     <section class="wrap" aria-labelledby="partners-h">

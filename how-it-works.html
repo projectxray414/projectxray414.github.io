@@ -17,7 +17,7 @@
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" as="image" href="assets/web/screens/dossier-800.webp" imagesrcset="assets/web/screens/dossier-800.webp 800w, assets/web/screens/dossier-1600.webp 1600w" imagesizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -25,10 +25,10 @@
   <header class="topbar">
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt="">PXR 2.0</a>
-      <ul class="navlinks wide-nav"><li><a href="./">Overview</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="screens.html">Screens</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li></ul>
+      <ul class="navlinks wide-nav"><li><a href="./">Overview</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="play.html">Play</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li><li><a href="faq.html">FAQ</a></li></ul>
       <details class="menu">
         <summary><span class="bars" aria-hidden="true"></span>Menu</summary>
-        <ul class="navlinks"><li><a href="./">Overview</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="screens.html">Screens</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li></ul>
+        <ul class="navlinks"><li><a href="./">Overview</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="play.html">Play</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li><li><a href="faq.html">FAQ</a></li></ul>
       </details>
     </nav>
   </header>
@@ -42,7 +42,7 @@
     <section class="wrap" aria-labelledby="pipe-h">
       <h2 id="pipe-h">The pipeline</h2>
       <ol class="flow">
-        <li><h3>Retrieve</h3><p>A scheduled run checks EUR-Lex every week and pulls any new Commission proposals. Staff can also start a run by hand.</p></li>
+        <li><h3>Retrieve</h3><p>Every Monday morning, a scheduled run checks EUR-Lex and pulls any new Commission proposals. An admin can also start a run by hand.</p></li>
         <li><h3>Parse</h3><p>Each proposal is split into numbered paragraphs, and each paragraph gets a stable key the model can cite. Long proposals are split into chunks.</p></li>
         <li><h3>Draft</h3><p>The Claude API writes a six-part dossier, citing the paragraph keys behind every claim. Chunked proposals get one combined bottom line.</p></li>
         <li><h3>Check</h3><p>A validation gate rejects drafts with missing parts, out-of-range ratings, or priority lines without a citation, and retries. Citations that point nowhere are marked Unverified.</p></li>
@@ -80,8 +80,20 @@
       <h2 id="rate-h">How a proposal is rated</h2>
       <div class="narrow">
         <p>Administrators keep a list of U.S. foreign-policy priorities, such as export controls, sanctions enforcement or digital platform rules, and give each a weight. Part F rates the proposal against each one on a scale from <span class="nowrap">-10</span> (seriously harms U.S. interests) to <span class="nowrap">+10</span> (strongly helps them).</p>
-        <p>Those ratings roll up into one overall rating. It starts from the strongest weighted effect, counts harms more heavily than benefits, then adjusts for the rest. The overall rating sets the flag:</p>
+        <p>Those ratings roll up into one overall rating. It starts from the strongest weighted effect, counts harms more heavily than benefits, then adjusts for the rest.</p>
       </div>
+      <div class="example">
+        <h3>Worked example</h3>
+        <p>Five priorities, all weighted equally. A proposal is rated -7 on export controls, -5 on sanctions enforcement, -3 on digital platform rules, and 0 on the other two.</p>
+        <ol>
+          <li>Start from the strongest effect: <span class="nowrap">-7</span>.</li>
+          <li>Each other priority moves it by a tenth of its rating: <span class="nowrap">-0.5</span> and <span class="nowrap">-0.3</span>.</li>
+          <li><span class="nowrap">-7 - 0.8 = -7.8</span>, which rounds to <span class="nowrap">-8</span>: Intervene.</li>
+        </ol>
+        <p class="muted">Why not an average? Averaging all five gives <span class="nowrap">-3</span>, letting the untouched priorities hide a serious export-control problem. The office needs to see the <span class="nowrap">-7</span>.</p>
+        <p><a href="play.html">Try rating a few proposals yourself →</a></p>
+      </div>
+      <p class="narrow">The overall rating sets the flag:</p>
       <table class="scale">
         <thead><tr><th scope="col">Flag</th><th scope="col">Rating</th><th scope="col">What it means</th></tr></thead>
         <tbody>
@@ -94,10 +106,20 @@
       <p class="narrow muted note">Administrators can move these cutoffs and change priorities as U.S. policy evolves. A change creates a new version, so older dossiers keep the priorities they were rated against.</p>
     </section>
 
+    <section class="wrap" aria-labelledby="who-h">
+      <h2 id="who-h">Who does what</h2>
+      <ul class="practices">
+        <li><h3>The weekly run</h3><p>Starts on its own every Monday morning, retrieves and analyzes new proposals, and writes at most 10 dossiers to keep costs predictable.</p></li>
+        <li><h3>Officers</h3><p>Review each dossier beside the source text, edit it or ask for a new draft with written instructions, and approve it.</p></li>
+        <li><h3>Admins</h3><p>Do everything officers do, and also send the weekly email and manage priorities, flag cutoffs, mailing lists, accounts and runs.</p></li>
+        <li><h3>Nobody</h3><p>Nothing is sent automatically. Every dossier in the weekly email has been approved by a person.</p></li>
+      </ul>
+    </section>
+
     <section class="wrap" aria-labelledby="track-h">
       <h2 id="track-h">After the email</h2>
       <p class="narrow">A proposal is only the start of the EU legislative process. PXR 2.0 keeps checking EUR-Lex, tracks each proposal's stage from Commission proposal to adoption, and keeps a full timeline of Council and Parliament events, so officers can see which flagged proposals are moving.</p>
-      <p class="next"><a href="screens.html">See the screens →</a></p>
+      <p class="next"><a href="screens.html">Next: Screens →</a></p>
     </section>
 
   </main>
