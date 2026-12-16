@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Be the analyst | Project X-Ray 2.0</title>
+  <meta name="description" content="A short game: read made-up EU proposals and pick the flag PXR 2.0 would give each one.">
+  <meta name="theme-color" content="#030B1F">
+  <link rel="canonical" href="https://projectxray414.github.io/play.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://projectxray414.github.io/play.html">
+  <meta property="og:title" content="Be the analyst | Project X-Ray 2.0">
+  <meta property="og:description" content="A short game: read made-up EU proposals and pick the flag PXR 2.0 would give each one.">
+  <meta property="og:image" content="https://projectxray414.github.io/assets/web/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=17">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./"><img src="favicon.svg" width="28" height="28" alt="">PXR 2.0</a>
+      <ul class="navlinks wide-nav"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="play.html" aria-current="page">Play</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li><li><a href="faq.html">FAQ</a></li></ul>
+      <details class="menu">
+        <summary><span class="bars" aria-hidden="true"></span>Menu</summary>
+        <ul class="navlinks"><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="screens.html">Screens</a></li><li><a href="play.html" aria-current="page">Play</a></li><li><a href="engineering.html">Engineering</a></li><li><a href="stats.html">Numbers</a></li><li><a href="team.html">Team</a></li><li><a href="faq.html">FAQ</a></li></ul>
+      </details>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page-head wrap">
+      <h1>Be the analyst</h1>
+      <p class="lead">You're an officer at EUR/ERA, the State Department's EU desk, and five new European Commission proposals came in this week. Read each one and pick the flag you think PXR 2.0 would give it.</p>
+      <p class="muted">The proposals are made up and simplified. The way ratings combine into a flag is the same as in the real app.</p>
+    </div>
+
+    <form class="wrap game" action="#" aria-label="Be the analyst game">
+      <div class="brief">
+        <div>
+          <h2>This week's priorities</h2>
+          <ul class="chips"><li>Export controls</li><li>Sanctions enforcement</li><li>Digital platform rules</li><li>Public procurement access</li><li>Tariffs and trade remedies</li></ul>
+          <p class="muted" class="hint">All weighted equally.</p>
+        </div>
+        <div>
+          <h2>Flags</h2>
+          <ul class="cutoffs"><li><span class="flag red">Intervene</span> -3 or lower</li><li><span class="flag amber">Monitor</span> -2 to -1</li><li><span class="flag gray">No Impact</span> 0</li><li><span class="flag green">Favorable</span> +1 or higher</li></ul>
+        </div>
+      </div>
+
+      <fieldset class="round">
+        <legend><span class="count">Proposal 1 of 5</span><span class="title">Algorithm audits for very large platforms</span></legend>
+        <p>Online platforms with more than 45 million users in the EU must open their recommendation algorithms to audits by a new EU agency, or pay fines of up to 6% of their worldwide revenue. Most platforms that size are American.</p>
+        <blockquote class="passage"><p>"Providers shall grant the Agency full access to the source code and training data of their recommender systems."</p><cite>Article 7</cite></blockquote>
+        <p class="ask">Which flag would PXR 2.0 give it?</p>
+        <div class="opts">
+          <input class="sr ok" type="radio" name="r1" id="r1-red"><label class="red ok" for="r1-red">Intervene</label>
+          <input class="sr no" type="radio" name="r1" id="r1-amber"><label class="amber" for="r1-amber">Monitor</label>
+          <input class="sr no" type="radio" name="r1" id="r1-gray"><label class="gray" for="r1-gray">No Impact</label>
+          <input class="sr no" type="radio" name="r1" id="r1-green"><label class="green" for="r1-green">Favorable</label>
+          <div class="fb" role="status">
+            <p class="right">Right: Intervene.</p>
+            <p class="wrong">Not quite: PXR would flag this one Intervene.</p>
+            <p class="why">Heavy new duties and fines that land mostly on U.S. companies: digital platform rules -7. No other priority is touched, so the overall rating is -7, well past the -3 cutoff. This is the kind of proposal officers raise with EU counterparts early.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="round">
+        <legend><span class="count">Proposal 2 of 5</span><span class="title">More fruit and milk in schools</span></legend>
+        <p>Raises EU funding for free fruit, vegetables and milk in schools, and lets each member state choose which products to offer.</p>
+        <blockquote class="passage"><p>"Member States shall select the products distributed under the scheme on the basis of health and environmental considerations."</p><cite>Article 4</cite></blockquote>
+        <p class="ask">Which flag would PXR 2.0 give it?</p>
+        <div class="opts">
+          <input class="sr no" type="radio" name="r2" id="r2-red"><label class="red" for="r2-red">Intervene</label>
+          <input class="sr no" type="radio" name="r2" id="r2-amber"><label class="amber" for="r2-amber">Monitor</label>
+          <input class="sr ok" type="radio" name="r2" id="r2-gray"><label class="gray ok" for="r2-gray">No Impact</label>
+          <input class="sr no" type="radio" name="r2" id="r2-green"><label class="green" for="r2-green">Favorable</label>
+          <div class="fb" role="status">
+            <p class="right">Right: No Impact.</p>
+            <p class="wrong">Not quite: PXR would rate this one 0, No Impact.</p>
+            <p class="why">It's an internal EU spending program, and none of the five priorities is affected, so every rating is 0. Plenty of proposals look like this, and setting them aside quickly is part of the job.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="round">
+        <legend><span class="count">Proposal 3 of 5</span><span class="title">Making sanctions evasion a crime</span></legend>
+        <p>Makes helping anyone get around EU sanctions a criminal offense in every member state, with minimum penalties and joint investigations across borders.</p>
+        <blockquote class="passage"><p>"Member States shall ensure that circumventing a Union restrictive measure is punishable as a criminal offence."</p><cite>Article 3</cite></blockquote>
+        <p class="ask">Which flag would PXR 2.0 give it?</p>
+        <div class="opts">
+          <input class="sr no" type="radio" name="r3" id="r3-red"><label class="red" for="r3-red">Intervene</label>
+          <input class="sr no" type="radio" name="r3" id="r3-amber"><label class="amber" for="r3-amber">Monitor</label>
+          <input class="sr no" type="radio" name="r3" id="r3-gray"><label class="gray" for="r3-gray">No Impact</label>
+          <input class="sr ok" type="radio" name="r3" id="r3-green"><label class="green ok" for="r3-green">Favorable</label>
+          <div class="fb" role="status">
+            <p class="right">Right: Favorable.</p>
+            <p class="wrong">Not quite: PXR would flag this one Favorable.</p>
+            <p class="why">Not every flag is a warning. Tougher EU enforcement backs a U.S. goal: sanctions enforcement +6, so the overall rating is +6. Officers can point to proposals like this as wins.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="round">
+        <legend><span class="count">Proposal 4 of 5</span><span class="title">Reporting where parts come from</span></legend>
+        <p>Companies bidding on large public contracts must report which country the main components come from. Buyers can't use it to score bids yet; the Commission will review that in three years.</p>
+        <blockquote class="passage"><p>"Tenderers shall indicate the country of origin of the main components of the products supplied."</p><cite>Article 5</cite></blockquote>
+        <p class="ask">Which flag would PXR 2.0 give it?</p>
+        <div class="opts">
+          <input class="sr no" type="radio" name="r4" id="r4-red"><label class="red" for="r4-red">Intervene</label>
+          <input class="sr ok" type="radio" name="r4" id="r4-amber"><label class="amber ok" for="r4-amber">Monitor</label>
+          <input class="sr no" type="radio" name="r4" id="r4-gray"><label class="gray" for="r4-gray">No Impact</label>
+          <input class="sr no" type="radio" name="r4" id="r4-green"><label class="green" for="r4-green">Favorable</label>
+          <div class="fb" role="status">
+            <p class="right">Right: Monitor.</p>
+            <p class="wrong">Not quite: PXR would flag this one Monitor.</p>
+            <p class="why">It doesn't shut U.S. companies out today, but it adds paperwork and could be a first step toward a "buy European" rule: public procurement access -2. A minor concern, worth watching as the proposal moves.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="round">
+        <legend><span class="count">Proposal 5 of 5</span><span class="title">The chips package</span></legend>
+        <p>Adds EU export controls on advanced chip-making equipment that match existing U.S. controls. It also puts a 10% charge on chips imported from outside the EU.</p>
+        <blockquote class="passage"><p>"A levy of 10% shall apply to semiconductors originating in third countries."</p><cite>Article 12</cite></blockquote>
+        <p class="ask">One part helps, one part hurts. Which flag would PXR 2.0 give it?</p>
+        <div class="opts">
+          <input class="sr ok" type="radio" name="r5" id="r5-red"><label class="red ok" for="r5-red">Intervene</label>
+          <input class="sr no" type="radio" name="r5" id="r5-amber"><label class="amber" for="r5-amber">Monitor</label>
+          <input class="sr no" type="radio" name="r5" id="r5-gray"><label class="gray" for="r5-gray">No Impact</label>
+          <input class="sr no" type="radio" name="r5" id="r5-green"><label class="green" for="r5-green">Favorable</label>
+          <div class="fb" role="status">
+            <p class="right">Right: Intervene. This was the tricky one.</p>
+            <p class="wrong">Not quite: PXR would flag this one Intervene. This was the tricky one.</p>
+            <p class="why">Export controls +5, tariffs and trade remedies -4. Harms count 1.5 times as much as benefits, so the -4 weighs in at 6 against the +5 and sets the starting point. The +5 then moves it by a tenth of its size. A benefit doesn't cancel a harm: officers still need to raise the levy.<span class="math">-4 + 0.5 = -3.5, which rounds to -4: Intervene.</span></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="scorecard" role="status">
+        <p class="big">You got <span class="score-n"></span> of <span class="score-t"></span> right</p>
+        <p class="muted">PXR 2.0 does this for every new proposal, every week, and cites the passage behind each rating so an officer can check it.</p>
+        <div class="btns"><button class="btn" type="reset">Play again</button><a class="btn primary" href="how-it-works.html#rate-h">How ratings really work</a></div>
+      </div>
+    </form>
+
+    <div class="wrap"><p class="next"><a href="engineering.html">Next: Engineering →</a></p></div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Project X-Ray 2.0 · CSE 120 Capstone, UC Merced, Fall 2026</p>
+      <p class="muted">A student project. This is not an official U.S. Department of State website.</p>
+    </div>
+  </footer>
+</body>
+</html>
