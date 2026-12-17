@@ -680,7 +680,9 @@ main:focus { outline: none; }
 
 .sl-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 0 12px 12px; text-align: center;
   background: linear-gradient(transparent, rgba(3, 8, 20, 0.85) 40%); }
-.sl-say { min-height: 1.4em; margin: 0 auto 0.4rem; color: #ffd76a; font-size: 0.875rem; max-width: 560px; text-shadow: 0 1px 4px #000; }
+.sl-say { min-height: 1.4em; margin: 0 auto 0.4rem; color: #ffd76a; font-size: 0.875rem; max-width: 560px; text-shadow: 0 1px 4px #000;
+  opacity: 0; transition: opacity 0.8s ease-in; }
+.sl-say.show { opacity: 1; transition: none; }
 .sl-form { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
 .sl-ring { position: relative; width: 52px; height: 52px; }
 .sl-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }

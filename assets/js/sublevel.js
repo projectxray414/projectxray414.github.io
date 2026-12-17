@@ -177,7 +177,7 @@
   // ---------- state ----------
   // Each game is its own dive: start in the lobby, five prompts down, then surface.
   var gi = 0, qi, game, results, timer, deadline, answered, last;
-  var form = $("sl-form"), input = $("sl-input"), say = $("sl-say");
+  var form = $("sl-form"), input = $("sl-input"), say = $("sl-say"), sayTimer;
 
   function pts(r) { return r.tier ? TIERS[r.tier - 1].pts : 0; }
   function total() { return results.reduce(function (s, r) { return s + pts(r); }, 0); }
@@ -271,6 +271,8 @@
     $("sl-prompt").textContent = q.prompt;
     $("sl-kbprompt").textContent = q.prompt;
     form.hidden = false;
+    clearTimeout(sayTimer);
+    say.classList.remove("show");
     say.textContent = "";
     input.value = "";
     input.focus({ preventScroll: true });
@@ -297,8 +299,12 @@
     finish(v, null);
   });
 
+  // A warning shows at once, then fades after a moment.
   function flash(msg) {
     say.textContent = msg;
+    say.classList.add("show");
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(function () { say.classList.remove("show"); }, 2500);
     form.classList.remove("shake");
     void form.offsetWidth;
     form.classList.add("shake");
