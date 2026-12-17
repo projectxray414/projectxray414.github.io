@@ -171,11 +171,13 @@
     cancelAnimationFrame(anim);
     if (reduced || to === from) {
       pos = to; draw();
+      if (to !== from) sfx.ding();
       if (done) setTimeout(done, to === from ? 0 : 300);
       return;
     }
     var ms = Math.min(3400, 900 + Math.abs(to - from) * 22);
     car.classList.add("moving");
+    sfx.whoosh(ms + 260);
     setTimeout(function () {
       var t0 = performance.now();
       (function frame(now) {
@@ -186,6 +188,7 @@
         if (k < 1) { anim = requestAnimationFrame(frame); return; }
         pos = to; draw();
         car.classList.remove("moving");
+        sfx.ding();
         if (done) setTimeout(done, 280);
       })(t0);
     }, 260);
@@ -194,7 +197,7 @@
   // ---------- state ----------
   // Each game is its own dive: start in the lobby, five prompts down, then surface.
   // play.html?new starts over as a first-time player (for a shared device at the booth).
-  if (/[?&]new\b/.test(location.search)) ["sl-games", "sl-seen", "sl-best1"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  if (/[?&]new\b/.test(location.search)) ["sl-games", "sl-seen", "sl-best1", "sl-unlock"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   // Games finished in this browser, so a returning player skips the fixed game 1.
   var gi = Number(store("sl-games")) || 0, back = false, qi, game, results, timer, deadline, answered, last, booted = false;
   var form = $("sl-form"), input = $("sl-input"), say = $("sl-say"), sayTimer;
@@ -294,7 +297,7 @@
 
   function startGame() {
     count(gi === 0 ? "sublevel-start-first" : "sublevel-start");
-    qi = 0; results = []; game = draw5();
+    qi = 0; results = []; game = draw5(); fresh = [];
     var from = carBottom();
     mode("ride");
     settle(from, function () { if (pos > 0) ride(0, ask); else ask(); });
@@ -317,6 +320,7 @@
     // Not on touch screens: focus there opens no keyboard, and the tap that does would then fire no focus event.
     if (!touch) input.focus({ preventScroll: true });
     clearInterval(timer);
+    lastTick = 0;
     deadline = Date.now() + SECONDS * 1000;
     tick();
     timer = setInterval(tick, 200);
@@ -327,15 +331,21 @@
     $("sl-ring-arc").style.strokeDashoffset = String(100 - left / (SECONDS * 10));
     $("sl-ring").classList.toggle("low", secs <= 5);
     $("sl-secs").textContent = secs;
-    if (left <= 0) finish(null, "Time's up");
+    if (secs <= 5 && secs > 0 && secs !== lastTick) {
+      lastTick = secs;
+      sfx.tick(secs === 1);
+      var ring = $("sl-ring");
+      ring.classList.remove("beat"); void ring.offsetWidth; ring.classList.add("beat");
+    }
+    if (left <= 0) { sfx.buzz(); finish(null, "Time's up"); }
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (answered || !input.value.trim()) return;
     var v = judge(game[qi], input.value);
-    if (v && v.reject) return flash(v.reject);
-    if (!v) return flash("“" + input.value.trim() + "” isn't on our list. Try again.");
+    if (v && v.reject) { sfx.nope(); return flash(v.reject); }
+    if (!v) { sfx.nope(); return flash("“" + input.value.trim() + "” isn't on our list. Try again."); }
     finish(v, null);
   });
 
@@ -385,9 +395,16 @@
       line.appendChild(document.createTextNode(" · down " + drop + (drop === 1 ? " floor" : " floors")));
       box.appendChild(line);
       box.appendChild(el("p", "sl-quip", r.tier === 5 ? "You found the mythical answer. " + q.myth[1] : t.quip));
+      if (r.tier === 5) mythic(); else sfx.tier(r.tier);
     } else {
       box.appendChild(el("p", "sl-big t0c", missMsg || "Missed"));
       box.appendChild(el("p", "sl-quip", "The doors stay shut."));
+      if (missMsg !== "Time's up") sfx.miss();
+    }
+    var got = earn(r.tier === 5);
+    if (got.length) {
+      box.appendChild(el("p", "sl-new", "Unlocked: " + got.map(function (u) { return u.name; }).join(", ") + "!"));
+      setTimeout(sfx.unlock, r.tier === 5 ? 1300 : 500);
     }
     var last = qi + 1 === PER;
     nextButton(last ? "END OF THE LINE ▼" : "NEXT ▼", function () {
@@ -430,6 +447,16 @@
     squares(results, row);
     rows.appendChild(row);
     $("sl-end-best").textContent = pts > best ? (best ? "Your best game yet." : "") : "Your best game: " + best;
+    sfx.over();
+    var have = owned(), next = UNLOCKS.filter(function (u) { return have.indexOf(u.id) < 0; })[0], line = $("sl-end-unlock");
+    line.textContent = "";
+    if (fresh.length) {
+      line.appendChild(document.createTextNode("New for your rider: "));
+      line.appendChild(el("b", null, fresh.map(function (u) { return u.name; }).join(", ")));
+      line.appendChild(document.createTextNode(". "));
+    }
+    line.appendChild(document.createTextNode(next ? "Rider unlocks " + have.length + " of " + UNLOCKS.length + ". Next: " + next.hint + "."
+      : "Every rider unlock found."));
   }
 
   function surface() {
@@ -491,6 +518,122 @@
   input.addEventListener("click", cameraSoon);
   input.addEventListener("blur", cameraSoon);
 
+  // ---------- sound ----------
+  // Every sound is made with Web Audio, so there are no files to load. Muting is remembered.
+  var muted = store("sl-mute") === "1", lastTick = 0;
+  function ac() {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    return audio;
+  }
+  function bus(vol) {
+    if (muted) return null;
+    try { var a = ac(), g = a.createGain(); g.gain.value = vol; g.connect(a.destination); return g; } catch (e) { return null; }
+  }
+  function notes(type, list, gap, len, vol, master) {
+    var out = bus(master || 0.2); if (!out) return;
+    var t = audio.currentTime + 0.02;
+    list.forEach(function (m, i) { tone(out, type, hz(m), t + i * gap, len, vol); });
+  }
+  var sfx = {
+    ding: function () {
+      var out = bus(0.18); if (!out) return;
+      var t = audio.currentTime + 0.01;
+      tone(out, "sine", 1318.5, t, 1.1, 0.6); tone(out, "sine", 2637, t, 0.4, 0.15); tone(out, "sine", 3951, t, 0.2, 0.06);
+    },
+    whoosh: function (ms) {
+      var out = bus(0.09); if (!out) return;
+      var a = audio, len = ms / 1000, t = a.currentTime + 0.02;
+      var b = a.createBuffer(1, Math.ceil(a.sampleRate * len), a.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      var n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      n.buffer = b; f.type = "bandpass"; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1400, t + len * 0.5); f.frequency.exponentialRampToValueAtTime(350, t + len);
+      g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(1, t + len * 0.3); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      n.connect(f); f.connect(g); g.connect(out); n.start(t);
+    },
+    tier: function (n) { notes("square", [72, 76, 79, 84].slice(0, n), 0.08, 0.22, 0.35, 0.16); },
+    miss: function () { notes("triangle", [55, 50], 0.14, 0.3, 0.6, 0.2); },
+    nope: function () { notes("square", [45], 0, 0.09, 0.3, 0.14); },
+    buzz: function () { notes("square", [38, 37], 0.16, 0.22, 0.4, 0.16); },
+    tick: function (last) {
+      var out = bus(0.22); if (!out) return;
+      var t = audio.currentTime + 0.01;
+      tone(out, "sine", last ? 1760 : 1200, t, 0.06, 0.8);
+      noise(out, t, 0.02, 0.25, "highpass", 5000);
+    },
+    fanfare: function () {
+      var out = bus(0.17); if (!out) return;
+      var t = audio.currentTime + 0.02;
+      [72, 76, 79, 84].forEach(function (m, i) { tone(out, "square", hz(m), t + i * 0.09, 0.2, 0.35); });
+      [84, 88, 91].forEach(function (m) { tone(out, "square", hz(m), t + 0.4, 1.1, 0.22); tone(out, "triangle", hz(m - 12), t + 0.4, 1.1, 0.3); });
+      tone(out, "triangle", hz(48), t + 0.4, 1.2, 0.6);
+      kick(out, t + 0.4);
+    },
+    unlock: function () { notes("sine", [84, 88, 91, 96], 0.06, 0.25, 0.4, 0.18); },
+    over: function () { notes("triangle", [67, 72, 76, 79], 0.12, 0.3, 0.5, 0.18); }
+  };
+  var mute = $("sl-mute");
+  function showMute() {
+    mute.setAttribute("aria-pressed", String(muted));
+    mute.setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
+  }
+  mute.addEventListener("click", function () {
+    muted = !muted;
+    store("sl-mute", muted ? "1" : "0");
+    showMute();
+    if (song) try { song.gain.setTargetAtTime(muted ? 0 : 0.16, ac().currentTime, 0.05); } catch (e) {}
+  });
+  showMute();
+
+  // ---------- the mythical moment ----------
+  function mythic() {
+    sfx.fanfare();
+    if (navigator.vibrate) try { navigator.vibrate([60, 40, 140]); } catch (e) {}
+    stage.classList.remove("mythic"); void stage.offsetWidth; stage.classList.add("mythic");
+    setTimeout(function () { stage.classList.remove("mythic"); }, 2600);
+    if (reduced) return;
+    var box = $("sl-confetti"), colors = ["#ffd76a", "#63d3f2", "#a86bf2", "#ff7a5c", "#ffffff"];
+    for (var i = 0; i < 60; i++) {
+      var c = document.createElement("i"), dur = 1.8 + Math.random() * 1.6;
+      c.style.left = Math.random() * 100 + "%";
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty("--dx", (Math.random() * 160 - 80).toFixed(0) + "px");
+      c.style.setProperty("--rot", (Math.random() * 900 - 450).toFixed(0) + "deg");
+      c.style.animationDuration = dur.toFixed(2) + "s";
+      c.style.animationDelay = (Math.random() * 0.35).toFixed(2) + "s";
+      box.appendChild(c);
+    }
+    setTimeout(function () { box.textContent = ""; }, 4200);
+  }
+
+  // ---------- rider unlocks ----------
+  var UNLOCKS = [
+    { id: "shades", name: "Sunglasses", hint: "reach the Server Room for sunglasses", floor: 130 },
+    { id: "hat", name: "Fedora", hint: "reach the Vault for a fedora", floor: 220 },
+    { id: "gold", name: "Gold briefcase", hint: "find a mythical answer for a gold briefcase" },
+    { id: "agent", name: "Agent look", hint: "reach Classified for the agent look", floor: 420 }
+  ];
+  var fresh = [];
+  function owned() { return (store("sl-unlock") || "").split(",").filter(Boolean); }
+  function dress() {
+    var have = owned();
+    UNLOCKS.forEach(function (u) { $("sl-car").classList.toggle("u-" + u.id, have.indexOf(u.id) >= 0); });
+  }
+  // Unlocks earned by this answer: a depth passed, or a mythical answer.
+  function earn(mythical) {
+    var have = owned(), f = floors(), got = UNLOCKS.filter(function (u) {
+      return have.indexOf(u.id) < 0 && (u.floor ? f >= u.floor : mythical);
+    });
+    if (got.length) {
+      store("sl-unlock", have.concat(got.map(function (u) { return u.id; })).join(","));
+      fresh = fresh.concat(got);
+      dress();
+    }
+    return got;
+  }
+  dress();
+
   // Easter egg: tap the rider on the start or end screen and he dances to a short original beat, made here
   // with Web Audio so there is no file to load. Tap again to stop.
   var BPM = 128, EIGHTH = 30 / BPM, LOOPS = 2, audio = null, song = null, noteTimer = null, danceEnd = null;
@@ -518,10 +661,9 @@
     o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.2);
   }
   function playSong() {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === "suspended") audio.resume();
+    ac();
     var out = audio.createGain(), t0 = audio.currentTime + 0.05;
-    out.gain.value = 0.16; out.connect(audio.destination);
+    out.gain.value = muted ? 0 : 0.16; out.connect(audio.destination);
     for (var loop = 0; loop < LOOPS; loop++) {
       for (var i = 0; i < 32; i++) {
         var t = t0 + (loop * 32 + i) * EIGHTH, root = BASS[i >> 3];

@@ -636,6 +636,49 @@ main:focus { outline: none; }
 .sl-cab { position: absolute; inset: 0; overflow: hidden; }
 /* Tap the rider on the start or end screen and he dances to a short beat (sublevel.js). */
 .sl-stage:is([data-mode="intro"], [data-mode="end"]) .sl-car { cursor: pointer; }
+/* Sound toggle, top right; the HUD's score box sits above it during a game. */
+.sl-mute { position: absolute; right: 12px; top: 66px; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; padding: 0;
+  background: rgba(3, 8, 20, 0.85); border: 1px solid #2a4168; border-radius: 50%; color: #63d3f2; cursor: pointer; }
+.sl-stage[data-mode="intro"] .sl-mute { top: 12px; }
+.sl-mute svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sl-mute .spk { fill: currentColor; }
+.sl-mute .off, .sl-mute[aria-pressed="true"] .on { display: none; }
+.sl-mute[aria-pressed="true"] .off { display: inline; }
+.sl-mute[aria-pressed="true"] { color: #8fa3bf; }
+.sl-mute:focus-visible { outline: 3px solid #63d3f2; outline-offset: 2px; }
+
+/* Rider unlocks, worn once earned: classes on #sl-car (sublevel.js). */
+.sl-guy .acc { display: none; }
+.u-shades .sl-guy .acc-shades, .u-hat .sl-guy .acc-hat, .u-agent .sl-guy .acc-ear { display: inline; }
+.u-gold .sl-guy .g-case { fill: #ffd21f; }
+.u-gold .sl-guy .g-latch { fill: #9a6a00; }
+.u-gold .sl-guy .g-case { filter: drop-shadow(0 0 1.5px #fff1a8) drop-shadow(0 0 3px rgba(255, 200, 40, 0.8)); }
+.u-agent .sl-guy .g-suit { fill: #151b26; }
+.u-agent .sl-guy .g-pants { fill: #0d1118; }
+.u-agent .sl-guy .g-sleeve { stroke: #151b26; }
+.u-agent .sl-guy .g-tie { fill: #0d1118; }
+.sl-unlocks { margin: 0.5rem auto 0; color: #c4d6ec; font-size: 0.8125rem; }
+.sl-unlocks b { color: #ffd76a; }
+.sl-new { margin: 0.6rem 0 0; color: #ffd76a; font-weight: 700; letter-spacing: 0.06em; }
+
+/* The mythical moment: a gold flash, a shake, confetti and a glowing banner. */
+.sl-stage::after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 215, 106, 0.5), rgba(255, 170, 40, 0.18) 45%, transparent 75%); }
+.sl-confetti { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+.sl-confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: sl-fall linear forwards; }
+@keyframes sl-fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+.mythic .sl-result .tc5.sl-big { text-shadow: 0 0 18px rgba(255, 215, 106, 0.9), 0 0 40px rgba(255, 170, 40, 0.6); }
+@media (prefers-reduced-motion: no-preference) {
+  .mythic.sl-stage::after { animation: sl-flash 1.2s ease-out; }
+  .mythic .sl-car { animation: sl-shake 0.5s linear; }
+  .mythic .sl-result .tc5.sl-big { animation: sl-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  .sl-ring.beat #sl-secs { animation: sl-beat 0.35s ease-out; }
+}
+@keyframes sl-flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sl-shake { 0%, 100% { translate: 0 0; } 20% { translate: -6px 2px; } 40% { translate: 5px -2px; } 60% { translate: -4px 1px; } 80% { translate: 3px 0; } }
+@keyframes sl-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes sl-beat { 0% { transform: scale(1.45); color: #ff7a5c; } 100% { transform: scale(1); } }
+
 /* The start panel covers the stage; only its content takes taps, so the rider can be tapped through it. */
 .sl-intro { pointer-events: none; }
 .sl-intro > * { pointer-events: auto; }
