@@ -570,6 +570,15 @@
       tone(out, "triangle", hz(48), t + 0.4, 1.2, 0.6);
       kick(out, t + 0.4);
     },
+    // Only once sound is already allowed: the first glitches before any tap stay silent.
+    glitch: function () {
+      if (muted || !audio || audio.state !== "running") return;
+      var out = bus(0.07), t = audio.currentTime + 0.01;
+      [0, 0.085, 0.17, 0.23].forEach(function (d, i) {
+        noise(out, t + d, 0.045, 0.6, "bandpass", 600 + Math.random() * 3000);
+        tone(out, "square", 180 + Math.random() * 1800, t + d, 0.03, i === 2 ? 0.25 : 0.4);
+      });
+    },
     unlock: function () { notes("sine", [84, 88, 91, 96], 0.06, 0.25, 0.4, 0.18); },
     over: function () { notes("triangle", [67, 72, 76, 79], 0.12, 0.3, 0.5, 0.18); }
   };
@@ -633,6 +642,19 @@
     return got;
   }
   dress();
+
+  // ---------- title glitch ----------
+  var title = $("sl-title");
+  title.addEventListener("animationend", function (e) { if (e.target === title) title.classList.remove("glitch"); });
+  (function glitchSoon() {
+    setTimeout(function () {
+      if (!reduced && !document.hidden && stage.getAttribute("data-mode") === "intro") {
+        title.classList.remove("glitch"); void title.offsetWidth; title.classList.add("glitch");
+        sfx.glitch();
+      }
+      glitchSoon();
+    }, 4000 + Math.random() * 6000);
+  })();
 
   // Easter egg: tap the rider on the start or end screen and he dances to a short original beat, made here
   // with Web Audio so there is no file to load. Tap again to stop.
