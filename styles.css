@@ -633,7 +633,8 @@ main:focus { outline: none; }
 .t0c { color: #8fa3bf; }
 
 .sl-intro, .sl-card, .sl-result, .sl-end { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); text-align: center; }
-.sl-intro { top: 7%; }
+/* The page itself never scrolls, so the start screen scrolls inside itself when How to play is open. */
+.sl-intro { top: 7%; bottom: 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 12px; }
 .sl-intro h1 { font-family: var(--mono); font-size: clamp(2.5rem, 13vw, 4.5rem); letter-spacing: 0.12em; color: #fff;
   text-shadow: 3px 0 #a86bf2, -3px 0 #63d3f2, 0 0 30px rgba(99, 211, 242, 0.4); }
 .sl-sub { margin: 0.75rem 0 0; color: #63d3f2; letter-spacing: 0.35em; font-size: 0.8125rem; }
@@ -644,13 +645,15 @@ main:focus { outline: none; }
 .sl-go:hover { background: #12264d; }
 .sl-go.small { min-height: 48px; font-size: 0.9375rem; padding: 0 1.1rem; }
 .sl-go.ghost { border-color: #42557a; box-shadow: none; }
-.sl-how { margin: 1rem auto 0; max-width: 420px; text-align: left; background: rgba(3, 8, 20, 0.8); border: 1px solid #2a4168; padding: 0 0.9rem; font-size: 0.875rem; }
+.sl-how { margin: 1rem auto 0; max-width: 420px; text-align: left; background: rgba(3, 8, 20, 0.95); border: 1px solid #2a4168; padding: 0 0.9rem; font-size: 0.875rem; }
 .sl-how summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: #63d3f2; letter-spacing: 0.1em; }
 .sl-how p { font-family: var(--font); }
 .sl-tiers { list-style: none; margin: 0 0 0.6rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font-weight: 700; }
 .sl-opt { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
 .sl-opt input { width: 20px; height: 20px; accent-color: #63d3f2; }
-.sl-best { margin: 0.75rem auto 0; color: #c4d6ec; font-size: 0.8125rem; }
+.sl-best { display: table; margin: 0.9rem auto 0; padding: 0.3rem 0.8rem; color: #fff; font-size: 0.8125rem;
+  background: rgba(3, 8, 20, 0.85); border: 1px solid #2a4168; }
+.sl-best:empty { display: none; }
 
 .sl-card { top: 84px; padding: 1rem 1.1rem 0.8rem; background: rgba(3, 8, 20, 0.88); border: 1px solid #2a4168; text-align: left;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }

@@ -415,6 +415,10 @@
     }
   });
   $("sl-start").addEventListener("click", startGame);
+  // Bring How to play into view when it opens; the start screen scrolls, not the page.
+  $("sl-how").addEventListener("toggle", function () {
+    if (this.open) $("sl-intro").scrollTo({ top: this.offsetTop - 12, behavior: reduced ? "auto" : "smooth" });
+  });
   $("sl-quit").addEventListener("click", function () {
     clearInterval(timer);
     input.blur();
