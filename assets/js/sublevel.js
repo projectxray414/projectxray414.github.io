@@ -105,15 +105,8 @@
     return Math.round(h * (h < 560 ? 0.66 : 0.64));
   }
 
-  // Fit the page to the visible viewport, so the answer bar rides on top of a phone keyboard.
-  var vv = window.visualViewport;
+  // The phone keyboard is left to the browser: it pans the view down to the answer box and back.
   function fit() {
-    var b = document.body;
-    if (vv) {
-      // The keyboard covers the page instead of resizing it, so only the answer bar moves.
-      var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      b.style.setProperty("--kb", (kb > 80 ? kb : 0) + "px");
-    }
     stage.classList.toggle("short", stage.clientHeight < 560);
     ensurePool();
     draw();
@@ -426,9 +419,6 @@
     ride(0, newRun);
   });
   window.addEventListener("resize", fit);
-  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
-  input.addEventListener("focus", function () { setTimeout(fit, 50); setTimeout(fit, 350); });
-  input.addEventListener("blur", function () { setTimeout(fit, 50); setTimeout(fit, 350); });
 
   fit();
   newRun();
