@@ -313,7 +313,8 @@
     say.classList.remove("show");
     say.textContent = "";
     input.value = "";
-    input.focus({ preventScroll: true });
+    // Not on touch screens: focus there opens no keyboard, and the tap that does would then fire no focus event.
+    if (!touch) input.focus({ preventScroll: true });
     clearInterval(timer);
     deadline = Date.now() + SECONDS * 1000;
     tick();
@@ -470,7 +471,7 @@
   // Phone keyboard: slide the whole page up so the answer bar sits on the keyboard, and back
   // down when it closes. The page is never scrolled, so after the keyboard goes there is
   // nothing for the browser to leave stuck; the transform does not upset taps.
-  var vv = window.visualViewport, cam = 0;
+  var vv = window.visualViewport, cam = 0, touch = window.matchMedia("(pointer: coarse)").matches;
   function camera() {
     var open = vv && document.activeElement === input && vv.height < window.innerHeight * 0.8;
     if (!open && (window.scrollY || (vv && vv.offsetTop))) window.scrollTo(0, 0);
@@ -484,8 +485,9 @@
     if (want !== cam) { cam = want; document.body.style.transform = cam ? "translateY(" + -cam + "px)" : ""; }
   }
   function cameraSoon() { [0, 120, 300, 600].forEach(function (t) { setTimeout(camera, t); }); }
-  if (vv) { vv.addEventListener("resize", camera); vv.addEventListener("scroll", camera); }
+  if (vv) { vv.addEventListener("resize", cameraSoon); vv.addEventListener("scroll", camera); }
   input.addEventListener("focus", cameraSoon);
+  input.addEventListener("click", cameraSoon);
   input.addEventListener("blur", cameraSoon);
 
   fit();
