@@ -651,18 +651,33 @@
   // ---------- title glitch ----------
   var title = $("sl-title");
   title.addEventListener("animationend", function (e) { if (e.target === title) title.classList.remove("glitch"); });
+  function glitchNow() {
+    if (!reduced) {
+      // One flicker per burst in the sound clip.
+      [0, 520, 670, 940].forEach(function (ms) {
+        setTimeout(function () { title.classList.remove("glitch"); void title.offsetWidth; title.classList.add("glitch"); }, ms);
+      });
+    }
+    sfx.glitch();
+  }
   (function glitchSoon() {
     setTimeout(function () {
-      if (!reduced && !document.hidden && stage.getAttribute("data-mode") === "intro") {
-        // One flicker per burst in the sound clip.
-        [0, 520, 670, 940].forEach(function (ms) {
-          setTimeout(function () { title.classList.remove("glitch"); void title.offsetWidth; title.classList.add("glitch"); }, ms);
-        });
-        sfx.glitch();
-      }
+      if (!reduced && !document.hidden && stage.getAttribute("data-mode") === "intro") glitchNow();
       glitchSoon();
     }, 4000 + Math.random() * 6000);
   })();
+  // Browsers allow sound only after a tap or key press, so the first one anywhere turns it on.
+  function unlockAudio() { if (!muted) try { ac(); } catch (e) {} }
+  document.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
+  document.addEventListener("keydown", unlockAudio, { once: true, capture: true });
+  // Tapping the title glitches it on demand. On the first tap, wait briefly for sound to start.
+  title.addEventListener("click", function () {
+    var tries = 0;
+    (function go() {
+      if (!muted && (!glitchBuf || !audio || audio.state !== "running") && tries++ < 8) return setTimeout(go, 60);
+      glitchNow();
+    })();
+  });
 
   // Easter egg: tap the rider on the start or end screen and he dances to a short original beat, made here
   // with Web Audio so there is no file to load. Tap again to stop.

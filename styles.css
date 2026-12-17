@@ -741,7 +741,7 @@ main:focus { outline: none; }
   text-shadow: 3px 0 #a86bf2, -3px 0 #63d3f2, 0 0 30px rgba(99, 211, 242, 0.4); }
 /* Every few seconds the title glitches for a moment: shifted color slices and a skew. sublevel.js adds .glitch at
    random times and plays a matching sound. */
-.sl-intro h1 { position: relative; }
+.sl-intro h1 { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
 .sl-intro h1::before, .sl-intro h1::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; text-shadow: none; }
 .sl-intro h1::before { color: #63d3f2; }
 .sl-intro h1::after { color: #a86bf2; }
