@@ -222,23 +222,35 @@
     return a;
   }
 
-  // Game 1 is the same for everyone so scores compare. After it, five random prompts, two or three
-  // of them about code, none seen on this device until the pool runs dry.
+  // Game 1 is the same for everyone so scores compare. After it, five random prompts: two or three
+  // about code, at most one hard one, none seen on this device until the pool runs dry.
   function draw5() {
     var seen = (store("sl-seen") || "").split(",");
     if (gi === 0) {
       store("sl-seen", seen.concat(FIRST).join(","));
       return FIRST.map(function (id) { return POOL.filter(function (q) { return q.id === id; })[0]; });
     }
-    var nCode = Math.random() < 0.5 ? 2 : 3, picked = [];
+    var nCode = Math.random() < 0.5 ? 2 : 3, picked = [], hard = 0;
     [["code", nCode], ["world", PER - nCode]].forEach(function (k) {
       var all = POOL.filter(function (q) { return q.kind === k[0]; });
-      var fresh = all.filter(function (q) { return seen.indexOf(q.id) < 0; });
-      if (fresh.length < k[1]) {
-        seen = seen.filter(function (id) { return !all.some(function (q) { return q.id === id; }); });
-        fresh = all;
+      var fresh = shuffle(all.filter(function (q) { return seen.indexOf(q.id) < 0; }));
+      // Repeats, when needed, are the prompts seen longest ago.
+      var old = all.filter(function (q) { return seen.indexOf(q.id) >= 0; })
+        .sort(function (x, y) { return seen.lastIndexOf(x.id) - seen.lastIndexOf(y.id); });
+      if (fresh.length < k[1]) seen = seen.filter(function (id) { return !all.some(function (q) { return q.id === id; }); });
+      var pick = [];
+      function take(q, chance) {
+        if (pick.length >= k[1] || pick.indexOf(q) >= 0 || (q.hard && (hard || Math.random() < chance))) return;
+        if (q.hard) hard = 1;
+        pick.push(q);
       }
-      picked = picked.concat(shuffle(fresh.slice()).slice(0, k[1]));
+      // Unseen before seen. A hard prompt is passed over half the time while easier ones are left,
+      // and a game never gets a second one.
+      [fresh, old].forEach(function (list) {
+        list.forEach(function (q) { take(q, 0.5); });
+        list.forEach(function (q) { take(q, 0); });
+      });
+      picked = picked.concat(pick);
     });
     store("sl-seen", seen.concat(picked.map(function (q) { return q.id; })).filter(Boolean).join(","));
     return shuffle(picked);
