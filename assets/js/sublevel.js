@@ -1,20 +1,18 @@
 // Sublevel: ride the elevator down by naming answers few people would.
-// Three games in a row, five prompts each. Answer lists and tiers: sublevel-data.js (generated).
+// Three rounds of five mixed prompts. Answer lists and tiers: sublevel-data.js (generated).
 (function () {
   "use strict";
 
-  var GAMES = window.SUBLEVEL;
+  var ROUNDS = window.SUBLEVEL;
   var TIERS = [
-    { name: "Common", pts: 10, sq: "🟦" },
-    { name: "Uncommon", pts: 25, sq: "🟩" },
-    { name: "Rare", pts: 50, sq: "🟥" },
-    { name: "Legendary", pts: 75, sq: "🟨" },
-    { name: "Mythical", pts: 100, sq: "🟪" }
+    { name: "Common", pts: 10, sq: "🟦", quip: "Everyone pressed this button." },
+    { name: "Uncommon", pts: 25, sq: "🟩", quip: "A few floors below the crowd." },
+    { name: "Rare", pts: 50, sq: "🟥", quip: "Not many people ride this far." },
+    { name: "Legendary", pts: 75, sq: "🟨", quip: "Hardly anyone knows this floor exists." },
+    { name: "Mythical", pts: 100, sq: "🟪", quip: "The one answer we bet nobody would give." }
   ];
-  var ZONES = [[0, "Lobby"], [1, "Parking"], [10, "Mailroom"], [25, "Records"], [50, "Archives"], [80, "Vault"], [110, "The Deep Stacks"]];
-  var MAX = GAMES.length * 500;
-  var SECONDS = 30;
-  var PX_PER_FLOOR = 48;
+  var PER = 5, MAX = ROUNDS.length * PER * 100, MAXF = MAX / 10;
+  var SECONDS = 30, FH = 92, SKY = 900;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -44,7 +42,7 @@
     return prev[b.length];
   }
 
-  // Returns {idx, fuzzy} for an accepted answer, {reject: message}, or null.
+  // Returns {idx} for an accepted answer, {reject: message}, or null.
   function judge(q, raw) {
     var text = raw;
     if (q.mode === "git") text = text.replace(/^\s*git[\s-]+(?=\S)/i, "");
@@ -54,7 +52,7 @@
     }
     var key = norm(text);
     if (!key) return null;
-    if (key in q.keys) return { idx: q.keys[key], fuzzy: false };
+    if (key in q.keys) return { idx: q.keys[key] };
     if (key in q.rejects) return { reject: q.rejects[key] };
     if (key.length < 5 || /^\d+$/.test(key)) return null;
     var max = key.length >= 9 ? 2 : 1, hit = -1, hitDist = max + 1, tie = false;
@@ -65,15 +63,7 @@
       if (d < hitDist) { hit = q.keys[k]; hitDist = d; tie = false; }
       else if (d === hitDist && q.keys[k] !== hit) tie = true;
     }
-    return hit >= 0 && !tie ? { idx: hit, fuzzy: true } : null;
-  }
-
-  function shuffle(a) {
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1)), t = a[i];
-      a[i] = a[j]; a[j] = t;
-    }
-    return a;
+    return hit >= 0 && !tie ? { idx: hit } : null;
   }
 
   function store(key, val) {
@@ -91,91 +81,129 @@
   }
 
   function floorName(f) { return f ? "B" + (f < 10 ? "0" + f : f) : "L"; }
-  function zone(f) {
-    var z = ZONES[0][1];
-    ZONES.forEach(function (p) { if (f >= p[0]) z = p[1]; });
-    return z;
+
+  // ---------- the building ----------
+  var stage = $("sl-stage"), world = $("sl-world");
+
+  function buildWorld() {
+    var props = ["door", "pipe", "lamp", "vent", "door", "exit", "pipe", "lamp"];
+    var frag = document.createDocumentFragment();
+    for (var f = 1; f <= MAXF + 4; f++) {
+      var fl = el("div", "sl-fl");
+      fl.style.top = (SKY + (f - 1) * FH) + "px";
+      var light = Math.max(4, 24 - f * 0.14);
+      fl.style.background = "hsl(220 " + Math.max(30, 48 - f * 0.12) + "% " + light + "%)";
+      fl.appendChild(el("span", "sl-fl-n", floorName(f)));
+      var p = props[(f * 7 + (f % 3)) % props.length];
+      var prop = el("span", "sl-prop sl-" + p + (f % 2 ? " right" : ""));
+      fl.appendChild(prop);
+      frag.appendChild(fl);
+    }
+    world.appendChild(frag);
+    world.style.height = (SKY + (MAXF + 5) * FH) + "px";
+  }
+
+  function carBottom() { return Math.round(stage.clientHeight * 0.64); }
+
+  var shownFloor = 0, rideTimer;
+  function place(f, ms) {
+    stage.style.setProperty("--car-bottom", carBottom() + "px");
+    world.style.transition = ms ? "transform " + ms + "ms cubic-bezier(0.45, 0, 0.2, 1)" : "none";
+    world.style.transform = "translateY(" + (carBottom() - (SKY + f * FH)) + "px)";
+  }
+
+  // Doors close, the building slides up past the car, the display counts down, doors open.
+  function ride(to, done) {
+    var car = $("sl-car"), led = $("sl-floor");
+    clearInterval(rideTimer);
+    var from = shownFloor, steps = to - from;
+    shownFloor = to;
+    if (reduced || steps === 0) {
+      place(to, 0);
+      led.textContent = floorName(to);
+      if (done) setTimeout(done, steps ? 300 : 0);
+      return;
+    }
+    var ms = Math.min(2600, 700 + Math.abs(steps) * 45);
+    car.classList.add("moving");
+    setTimeout(function () {
+      place(to, ms);
+      var n = 0, ticks = Math.min(Math.abs(steps), 24);
+      rideTimer = setInterval(function () {
+        n += 1;
+        led.textContent = floorName(Math.round(from + steps * n / ticks));
+        if (n >= ticks) clearInterval(rideTimer);
+      }, ms / ticks);
+      setTimeout(function () {
+        car.classList.remove("moving");
+        if (done) setTimeout(done, 250);
+      }, ms + 50);
+    }, 260);
   }
 
   // ---------- state ----------
-  var gi, qi, results, timer, deadline, answered, shownFloor = 0, rideTimer;
+  var ri, qi, results, timer, deadline, answered;
+  var form = $("sl-form"), input = $("sl-input"), say = $("sl-say");
 
-  var intro = $("sl-intro"), play = $("sl-play"), end = $("sl-end");
-  var form = $("sl-form"), input = $("sl-input"), say = $("sl-say"), box = $("sl-result");
-
-  function show(panel) { [intro, play, end].forEach(function (p) { p.hidden = p !== panel; }); }
   function timerOn() { return store("sl-timer") !== "off"; }
-
-  function points(list) {
-    return list.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].pts : 0); }, 0);
-  }
-  function total() { return points(results); }
+  function total() { return results.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].pts : 0); }, 0); }
   function floors() { return Math.floor(total() / 10); }
 
-  // Elevator: doors close, the shaft slides, the floor display counts down, doors open.
-  function ride(to, instant) {
-    var car = $("sl-car"), led = $("sl-floor"), shaft = $("sl-shaft");
-    clearInterval(rideTimer);
-    var from = shownFloor;
-    shownFloor = to;
-    shaft.style.setProperty("--y", (-to * PX_PER_FLOOR) + "px");
-    $("sl-zone").textContent = zone(to);
-    $("sl-score").textContent = total().toLocaleString("en-US");
-    if (instant || reduced || to === from) {
-      led.textContent = floorName(to);
-      car.classList.remove("moving");
-      shaft.classList.toggle("still", true);
-      return;
-    }
-    shaft.classList.remove("still");
-    car.classList.add("moving");
-    var steps = to - from, ms = Math.min(1600, 500 + steps * 60), step = 0;
-    shaft.style.setProperty("--ride", ms + "ms");
-    rideTimer = setInterval(function () {
-      step += 1;
-      led.textContent = floorName(from + Math.round(steps * step / 12));
-      if (step >= 12) {
-        clearInterval(rideTimer);
-        led.textContent = floorName(to);
-        setTimeout(function () { car.classList.remove("moving"); }, 120);
-      }
-    }, ms / 12);
+  function mode(m) {
+    stage.setAttribute("data-mode", m);
+    ["sl-intro", "sl-card", "sl-result", "sl-break", "sl-end"].forEach(function (id) { $(id).hidden = true; });
+    form.hidden = true;
+    $("sl-next").hidden = true;
+    $("sl-plate").hidden = true;
   }
 
-  function renderIntro() {
+  function squares(list, into) {
+    into.textContent = "";
+    for (var i = 0; i < PER; i++) {
+      var r = list[i];
+      into.appendChild(el("span", "sl-sq" + (r ? " t" + (r.tier || 0) : "") + (i === list.length && into.id === "sl-progress" ? " now" : "")));
+    }
+  }
+
+  function hud() {
+    $("sl-score").textContent = total().toLocaleString("en-US");
+    $("sl-round").textContent = "ROUND " + (ri + 1) + " OF " + ROUNDS.length;
+    squares(roundResults(ri), $("sl-progress"));
+  }
+
+  function roundResults(r) { return results.filter(function (x) { return x.round === r; }); }
+
+  function intro() {
+    mode("intro");
+    $("sl-intro").hidden = false;
     var best = store("sl-best");
-    $("sl-best").textContent = best ? "Your best: " + Number(best).toLocaleString("en-US") + " of " + MAX.toLocaleString("en-US") + "." : "";
+    $("sl-best").textContent = best ? "Your best: " + Number(best).toLocaleString("en-US") + " of " + MAX.toLocaleString("en-US") : "";
     $("sl-timer-toggle").checked = timerOn();
   }
 
   function start() {
-    gi = 0; qi = 0; results = [];
-    show(play);
-    ride(0, true);
-    beginGame();
-    play.scrollIntoView({ block: "start" });
-  }
-
-  function beginGame() {
-    qi = 0;
-    $("sl-game").textContent = GAMES[gi].name;
-    ask();
+    ri = 0; qi = 0; results = [];
+    $("sl-floor").textContent = "L";
+    var goUp = shownFloor > 0;
+    if (goUp) { shownFloor = 0; place(0, reduced ? 0 : 900); }
+    stage.scrollIntoView({ block: "start" });
+    setTimeout(ask, goUp ? 950 : 0);
   }
 
   function ask() {
-    var q = GAMES[gi].qs[qi];
+    var q = ROUNDS[ri][qi];
     answered = false;
-    $("sl-count").textContent = "Game " + (gi + 1) + " of " + GAMES.length + " · Prompt " + (qi + 1) + " of 5";
-    $("sl-ask").hidden = false;
+    mode("ask");
+    hud();
+    $("sl-card").hidden = false;
+    $("sl-count").textContent = "PROMPT " + (qi + 1) + " OF " + PER;
     $("sl-prompt").textContent = q.prompt;
-    $("sl-hint").textContent = q.hint;
-    box.hidden = true;
     form.hidden = false;
     say.textContent = "";
     input.value = "";
     input.focus({ preventScroll: true });
     clearInterval(timer);
-    $("sl-timer").hidden = !timerOn();
+    $("sl-ring").hidden = !timerOn();
     if (timerOn()) {
       deadline = Date.now() + SECONDS * 1000;
       tick();
@@ -185,18 +213,18 @@
 
   function tick() {
     var left = Math.max(0, deadline - Date.now()), secs = Math.ceil(left / 1000);
-    $("sl-timer-fill").style.width = (left / (SECONDS * 10)) + "%";
-    $("sl-timer").classList.toggle("low", secs <= 5);
-    $("sl-secs").textContent = secs + "s";
-    if (left <= 0) finish(null, "Time's up.");
+    $("sl-ring-arc").style.strokeDashoffset = String(100 - left / (SECONDS * 10));
+    $("sl-ring").classList.toggle("low", secs <= 5);
+    $("sl-secs").textContent = secs;
+    if (left <= 0) finish(null, "Time's up");
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (answered || !input.value.trim()) return;
-    var v = judge(GAMES[gi].qs[qi], input.value);
+    var v = judge(ROUNDS[ri][qi], input.value);
     if (v && v.reject) return flash(v.reject);
-    if (!v) return flash("Not on our list. Try another.");
+    if (!v) return flash("“" + input.value.trim() + "” isn't on our list. Try again.");
     finish(v, null);
   });
 
@@ -208,152 +236,94 @@
     input.select();
   }
 
-  $("sl-skip").addEventListener("click", function () { if (!answered) finish(null, "Skipped."); });
+  $("sl-skip").addEventListener("click", function () { if (!answered) finish(null, "Skipped"); });
 
   function finish(v, missMsg) {
     answered = true;
     clearInterval(timer);
-    var q = GAMES[gi].qs[qi];
-    var r = { q: q, game: gi, tier: 0, answer: null };
-    if (v) {
-      r.tier = q.answers[v.idx][1];
-      r.answer = q.answers[v.idx][0];
-      r.fuzzy = v.fuzzy;
-    }
+    input.blur();
+    var q = ROUNDS[ri][qi];
+    var r = { round: ri, tier: 0, answer: null };
+    if (v) { r.tier = q.answers[v.idx][1]; r.answer = q.answers[v.idx][0]; }
     var before = floors();
     results.push(r);
-    form.hidden = true;
-    say.textContent = "";
-    ride(floors());
-    renderResult(r, missMsg, floors() - before);
+    mode("ride");
+    hud();
+    if (r.answer) {
+      $("sl-plate").textContent = "“" + r.answer + "”";
+      $("sl-plate").hidden = false;
+    }
+    ride(floors(), function () { result(r, missMsg, floors() - before, q); });
   }
 
-  function renderResult(r, missMsg, drop) {
-    var q = r.q;
-    box.textContent = "";
+  function result(r, missMsg, drop, q) {
+    mode("result");
+    var box = $("sl-result");
     box.hidden = false;
-    var head = el("div", "sl-verdict");
+    box.textContent = "";
     if (r.tier) {
       var t = TIERS[r.tier - 1];
-      head.appendChild(el("span", "sl-tier t" + r.tier, t.name));
-      head.appendChild(el("span", "sl-pts", "+" + t.pts));
-      head.appendChild(el("span", "sl-drop", "▼ " + drop + (drop === 1 ? " floor" : " floors")));
-      box.appendChild(head);
-      box.appendChild(el("p", "sl-answer", (r.fuzzy ? "Counted as " : "") + r.answer));
+      box.appendChild(el("p", "sl-big tc" + r.tier, t.name));
+      box.appendChild(el("p", "sl-ans", "“" + r.answer + "”"));
+      var line = el("p", "sl-line");
+      line.appendChild(el("b", "tc" + r.tier, "+" + t.pts + " PTS"));
+      line.appendChild(document.createTextNode(" · down " + drop + (drop === 1 ? " floor" : " floors")));
+      box.appendChild(line);
+      box.appendChild(el("p", "sl-quip", r.tier === 5 ? "You found the mythical answer. " + q.myth[1] : t.quip));
     } else {
-      head.appendChild(el("span", "sl-tier t0", "No answer"));
-      head.appendChild(el("span", "sl-pts", "+0"));
-      box.appendChild(head);
-      box.appendChild(el("p", "sl-answer", missMsg || "Missed."));
+      box.appendChild(el("p", "sl-big t0c", missMsg || "Missed"));
+      box.appendChild(el("p", "sl-quip", "The doors stay shut."));
     }
-
-    var myth = el("p", "sl-myth");
-    if (r.tier === 5) {
-      myth.appendChild(el("b", null, "You found the mythical answer. "));
-    } else {
-      myth.appendChild(document.createTextNode("Mythical answer: "));
-      myth.appendChild(el("b", null, q.myth[0]));
-      myth.appendChild(document.createTextNode(". "));
-    }
-    myth.appendChild(document.createTextNode(q.myth[1]));
-    box.appendChild(myth);
-
-    if (r.tier < 4) {
-      var legend = shuffle(q.answers.filter(function (a) { return a[1] === 4 && a[0].length > 2; })).slice(0, 3);
-      if (legend.length) {
-        var p = el("p", "sl-deeper");
-        p.appendChild(document.createTextNode("Legendary answers: "));
-        legend.forEach(function (a, i) {
-          if (i) p.appendChild(document.createTextNode(", "));
-          p.appendChild(el("b", "tc4", a[0]));
-        });
-        box.appendChild(p);
-      }
-    }
-
-    var all = el("details", "sl-all");
-    all.appendChild(el("summary", null, "See all " + q.answers.length + " accepted answers"));
-    for (var t2 = 1; t2 <= 5; t2++) {
-      var names = q.answers.filter(function (a) { return a[1] === t2; }).map(function (a) { return a[0]; });
-      if (!names.length) continue;
-      var row = el("p");
-      row.appendChild(el("b", "tc" + t2, TIERS[t2 - 1].name + " (" + names.length + "): "));
-      row.appendChild(document.createTextNode(names.join(", ")));
-      all.appendChild(row);
-    }
-    box.appendChild(all);
-
-    var last = qi + 1 === GAMES[gi].qs.length;
-    var next = el("button", "btn primary", last ? "Finish " + GAMES[gi].name : "Next prompt");
-    next.type = "button";
-    next.addEventListener("click", function () {
-      if (!last) { qi += 1; ask(); } else { gameDone(); }
-    });
-    box.appendChild(next);
-    next.focus({ preventScroll: true });
-    box.scrollIntoView({ block: "nearest" });
+    var last = qi + 1 === PER;
+    var btn = $("sl-next");
+    btn.textContent = last ? (ri + 1 === ROUNDS.length ? "SEE YOUR RUN ▼" : "END OF ROUND ▼") : "NEXT ▼";
+    btn.hidden = false;
+    btn.onclick = function () {
+      if (!last) { qi += 1; ask(); }
+      else if (ri + 1 === ROUNDS.length) { end(); }
+      else { roundBreak(); }
+    };
+    btn.focus({ preventScroll: true });
   }
 
-  function summaryList(list) {
-    var ul = el("ul", "sl-list");
-    list.forEach(function (r) {
-      var li = el("li");
-      li.appendChild(el("span", "sl-q", r.q.prompt));
-      li.appendChild(el("span", "sl-a", r.answer || "No answer"));
-      li.appendChild(el("span", "sl-tier t" + r.tier, r.tier ? TIERS[r.tier - 1].name : "No answer"));
-      ul.appendChild(li);
-    });
-    return ul;
+  function roundBreak() {
+    mode("break");
+    var mine = roundResults(ri);
+    var pts = mine.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].pts : 0); }, 0);
+    $("sl-break").hidden = false;
+    $("sl-break-h").textContent = "ROUND " + (ri + 1) + " COMPLETE";
+    $("sl-break-pts").textContent = "+" + pts + " this round";
+    squares(mine, $("sl-break-sq"));
+    var btn = $("sl-next");
+    btn.textContent = "ROUND " + (ri + 2) + " ▼";
+    btn.hidden = false;
+    btn.onclick = function () { ri += 1; qi = 0; ask(); };
+    btn.focus({ preventScroll: true });
   }
 
-  function gameResults(g) { return results.filter(function (r) { return r.game === g; }); }
-
-  function gameDone() {
-    var mine = gameResults(gi);
-    if (gi + 1 === GAMES.length) return done();
-    $("sl-ask").hidden = true;
-    $("sl-timer").hidden = true;
-    box.textContent = "";
-    box.hidden = false;
-    var h = el("h3", "sl-break", GAMES[gi].name + " complete: " + points(mine) + " of 500");
-    h.tabIndex = -1;
-    box.appendChild(h);
-    box.appendChild(summaryList(mine));
-    var nextGame = GAMES[gi + 1];
-    box.appendChild(el("p", "muted", "Next stop: " + nextGame.name + ". " + nextGame.blurb));
-    var b = el("button", "btn primary", "Start " + nextGame.name);
-    b.type = "button";
-    b.addEventListener("click", function () { gi += 1; beginGame(); });
-    box.appendChild(b);
-    h.focus({ preventScroll: true });
-    box.scrollIntoView({ block: "nearest" });
-  }
-
-  function done() {
+  function end() {
+    mode("end");
     var t = total(), best = Number(store("sl-best") || 0);
     if (t > best) store("sl-best", String(t));
+    $("sl-end").hidden = false;
+    $("sl-end-floor").textContent = floorName(floors());
     $("sl-end-total").textContent = t.toLocaleString("en-US");
-    $("sl-end-floor").textContent = floorName(floors()) + ", " + zone(floors());
-    $("sl-end-best").textContent = t > best ? (best ? "A new best." : "") : "Your best: " + best.toLocaleString("en-US") + ".";
-    var games = $("sl-end-games");
-    games.textContent = "";
-    GAMES.forEach(function (g, i) {
-      var mine = gameResults(i);
-      var sec = el("div", "sl-end-game");
-      sec.appendChild(el("h3", null, g.name + ": " + points(mine) + " of 500"));
-      sec.appendChild(summaryList(mine));
-      games.appendChild(sec);
+    $("sl-end-best").textContent = t > best ? (best ? "A new best." : "") : "Your best: " + best.toLocaleString("en-US");
+    var rows = $("sl-end-sq");
+    rows.textContent = "";
+    ROUNDS.forEach(function (_, i) {
+      var row = el("div", "sl-sqs");
+      squares(roundResults(i), row);
+      rows.appendChild(row);
     });
     $("sl-share-msg").textContent = "";
-    show(end);
-    $("sl-end-h").focus();
-    end.scrollIntoView({ block: "start" });
+    $("sl-end-h").focus({ preventScroll: true });
   }
 
   function shareText() {
-    var lines = ["Sublevel: reached " + floorName(floors()) + " with " + total() + "/" + MAX];
-    GAMES.forEach(function (g, i) {
-      lines.push(gameResults(i).map(function (r) { return r.tier ? TIERS[r.tier - 1].sq : "⬛"; }).join("") + " " + g.name);
+    var lines = ["Sublevel: " + floorName(floors()) + " · " + total() + "/" + MAX];
+    ROUNDS.forEach(function (_, i) {
+      lines.push(roundResults(i).map(function (r) { return r.tier ? TIERS[r.tier - 1].sq : "⬛"; }).join(""));
     });
     lines.push("https://projectxray414.github.io/play.html");
     return lines.join("\n");
@@ -372,9 +342,18 @@
   });
   $("sl-start").addEventListener("click", start);
   $("sl-again").addEventListener("click", start);
-  $("sl-quit").addEventListener("click", function () { clearInterval(timer); renderIntro(); show(intro); });
+  $("sl-quit").addEventListener("click", function () {
+    clearInterval(timer);
+    shownFloor = 0;
+    place(0, reduced ? 0 : 900);
+    $("sl-floor").textContent = "L";
+    $("sl-score").textContent = "0";
+    intro();
+  });
   $("sl-timer-toggle").addEventListener("change", function (e) { store("sl-timer", e.target.checked ? "on" : "off"); });
+  window.addEventListener("resize", function () { place(shownFloor, 0); });
 
-  renderIntro();
-  show(intro);
+  buildWorld();
+  place(0, 0);
+  intro();
 })();
