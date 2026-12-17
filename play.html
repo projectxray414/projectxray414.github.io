@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deep Scan | Project X-Ray 2.0</title>
-  <meta name="description" content="Deep Scan: a quick game where rarer answers score more. Three games on code, the EU and diplomacy, from the PXR 2.0 team.">
+  <title>Sublevel | Project X-Ray 2.0</title>
+  <meta name="description" content="Sublevel: ride the elevator down by naming answers nobody else would. Three games on code, the EU and diplomacy, from the PXR 2.0 team.">
   <meta name="theme-color" content="#030B1F">
   <link rel="canonical" href="https://projectxray414.github.io/play.html">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://projectxray414.github.io/play.html">
-  <meta property="og:title" content="Deep Scan | Project X-Ray 2.0">
-  <meta property="og:description" content="Deep Scan: a quick game where rarer answers score more. Three games on code, the EU and diplomacy, from the PXR 2.0 team.">
+  <meta property="og:title" content="Sublevel | Project X-Ray 2.0">
+  <meta property="og:description" content="Sublevel: ride the elevator down by naming answers nobody else would. Three games on code, the EU and diplomacy, from the PXR 2.0 team.">
   <meta property="og:image" content="https://projectxray414.github.io/assets/web/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -34,49 +34,81 @@
 
   <main id="main" tabindex="-1">
     <div class="page-head wrap">
-      <h1>Deep Scan</h1>
-      <p class="lead">Name something most people wouldn't. Any correct answer counts, but the rarer it is, the deeper you scan into the proposal. Three games, five prompts each, 30 seconds a prompt.</p>
-      <ul class="ds-layers" aria-label="Layers, from common to rare answers"><li class="ds-tier t1">Cover page 10</li><li class="ds-tier t2">Recitals 25</li><li class="ds-tier t3">Articles 50</li><li class="ds-tier t4">Annexes 75</li><li class="ds-tier t5">Classified 100</li></ul>
+      <h1>Sublevel</h1>
+      <p class="lead">Take the elevator down. Name something most people wouldn't: any correct answer counts, but the rarer it is, the more floors you drop.</p>
     </div>
 
-    <div class="wrap ds">
-      <noscript><p class="ds-noscript">Deep Scan needs JavaScript. Everything else on this site works without it: try <a href="how-it-works.html">How it works</a> or the <a href="faq.html">Questions</a>.</p></noscript>
+    <div class="wrap sl">
+      <noscript><p class="sl-noscript">Sublevel needs JavaScript. Everything else on this site works without it: try <a href="how-it-works.html">How it works</a> or the <a href="faq.html">Questions</a>.</p></noscript>
 
-      <section id="ds-hub" aria-labelledby="ds-hub-h" hidden>
-        <h2 id="ds-hub-h" class="sr">Choose a game</h2>
-        <ul class="ds-games" id="ds-games"></ul>
-        <label class="ds-opts"><input type="checkbox" id="ds-timer-toggle" checked> 30-second timer</label>
-        <p class="muted note">Every prompt has a closed list of accepted answers, built from official sources: git's own command list, Python itself, the HTML standard, Wikipedia's list of programming languages, the EU treaties and the State Department's list of Secretaries. Rarity is our own estimate of how often people give each answer, not live player data.</p>
+      <section id="sl-intro" class="sl-panel" aria-labelledby="sl-intro-h" hidden>
+        <h2 id="sl-intro-h">How to play</h2>
+        <ol class="sl-rules">
+          <li>Three games in a row: <b>Code</b>, then <b>Brussels</b>, then <b>Diplomacy</b>. Five prompts each.</li>
+          <li>Type any correct answer within 30 seconds. Rarer answers score more, and every 10 points takes you down a floor.</li>
+          <li>Each prompt has exactly one <span class="tc5">mythical</span> answer: the one we think almost nobody will give.</li>
+        </ol>
+        <ul class="sl-tiers" aria-label="Rarity tiers and points"><li class="sl-tier t1">Common 10</li><li class="sl-tier t2">Uncommon 25</li><li class="sl-tier t3">Rare 50</li><li class="sl-tier t4">Legendary 75</li><li class="sl-tier t5">Mythical 100</li></ul>
+        <label class="sl-opt"><input type="checkbox" id="sl-timer-toggle" checked> 30-second timer</label>
+        <div class="btns"><button class="btn primary" id="sl-start" type="button">Going down</button></div>
+        <p class="muted" id="sl-best"></p>
       </section>
 
-      <section id="ds-play" class="ds-panel" aria-labelledby="ds-prompt" hidden>
-        <div class="ds-top"><span><b id="ds-game-name"></b> · <span id="ds-count"></span></span><button class="ds-quit" id="ds-quit" type="button">Quit</button></div>
-        <div class="ds-meter">
-          <div class="ds-meter-label"><span>Scan depth <b id="ds-depth">0</b> / 500</span><span id="ds-layer">Cover page</span></div>
-          <div class="ds-track" aria-hidden="true"><span class="ds-fill" id="ds-meter-fill"></span></div>
+      <section id="sl-play" class="sl-panel" aria-labelledby="sl-prompt" hidden>
+        <div class="sl-top"><span><b id="sl-game"></b> · <span id="sl-count"></span></span><button class="sl-link" id="sl-quit" type="button">Quit</button></div>
+        <div class="sl-stage">
+          <div class="sl-shaft still" id="sl-shaft" aria-hidden="true">
+            <div class="sl-car" id="sl-car">
+              <svg class="sl-guy" viewBox="0 0 40 60" width="40" height="60" aria-hidden="true">
+                <rect x="13" y="44" width="6" height="15" rx="1.5" fill="#1b2a4a"/>
+                <rect x="21" y="44" width="6" height="15" rx="1.5" fill="#1b2a4a"/>
+                <path d="M9 25 Q20 20 31 25 L32 47 L8 47 Z" fill="#1f3b6e"/>
+                <path d="M16 23.5 L20 30 L24 23.5 Z" fill="#ffffff"/>
+                <path d="M19.2 27 L20.8 27 L21.6 38 L20 40.5 L18.4 38 Z" fill="#d94141"/>
+                <circle cx="20" cy="14" r="7.5" fill="#f0c39d"/>
+                <path d="M12.6 13 Q13.5 5.5 20 6 Q26.8 5.6 27.4 13 Q24.5 9.2 20 9.8 Q15.6 9.4 12.6 13 Z" fill="#3a2a1e"/>
+                <circle cx="17.3" cy="14.6" r="0.95" fill="#1d1d1d"/>
+                <circle cx="22.7" cy="14.6" r="0.95" fill="#1d1d1d"/>
+                <path d="M17.8 17.8 Q20 19.6 22.2 17.8" stroke="#8a4b3a" stroke-width="1" fill="none" stroke-linecap="round"/>
+                <path d="M29 27 Q33 33 30.5 37" stroke="#1f3b6e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <rect x="25" y="33" width="12" height="9" rx="1" fill="#e8c46a"/>
+                <rect x="25" y="33" width="5" height="2" rx="0.5" fill="#d1a94a"/>
+              </svg>
+              <span class="door l"></span><span class="door r"></span>
+            </div>
+          </div>
+          <div class="sl-status">
+            <div class="sl-led"><span aria-hidden="true">▼</span><span id="sl-floor">L</span></div>
+            <p class="sl-zone" id="sl-zone">Lobby</p>
+            <p class="sl-total">Score <b id="sl-score">0</b> / 1,500</p>
+            <div class="sl-timer" id="sl-timer" aria-hidden="true"><div class="sl-bar"><span id="sl-timer-fill"></span></div><span id="sl-secs">30s</span></div>
+          </div>
         </div>
-        <div class="ds-timer" id="ds-timer" aria-hidden="true"><div class="ds-bar"><span id="ds-timer-fill"></span></div><span id="ds-secs">30s</span></div>
-        <h2 class="ds-prompt" id="ds-prompt"></h2>
-        <p class="ds-hint" id="ds-hint"></p>
-        <form class="ds-form" id="ds-form" autocomplete="off">
-          <label class="sr" for="ds-input">Your answer</label>
-          <input type="text" id="ds-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
-          <button class="btn primary" type="submit">Scan</button>
-          <button class="ds-quit ds-skip" id="ds-skip" type="button">Skip this prompt</button>
-        </form>
-        <p class="ds-say" id="ds-say" role="status"></p>
-        <div class="ds-result" id="ds-result" role="status" hidden></div>
+        <div id="sl-ask">
+          <h2 class="sl-prompt" id="sl-prompt"></h2>
+          <p class="sl-hint" id="sl-hint"></p>
+          <form class="sl-form" id="sl-form" autocomplete="off">
+            <label class="sr" for="sl-input">Your answer</label>
+            <input type="text" id="sl-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+            <button class="btn primary" type="submit">Go</button>
+            <button class="sl-link sl-skip" id="sl-skip" type="button">Skip this prompt</button>
+          </form>
+          <p class="sl-say" id="sl-say" role="status"></p>
+        </div>
+        <div class="sl-result" id="sl-result" role="status" hidden></div>
       </section>
 
-      <section id="ds-end" class="ds-panel" aria-labelledby="ds-end-h" hidden>
-        <h2 id="ds-end-h" tabindex="-1">Scan complete</h2>
-        <p class="ds-end-score"><span id="ds-end-total">0</span><small> / 500</small></p>
-        <p>You reached the <b id="ds-end-layer"></b>. <span id="ds-end-best"></span></p>
-        <ul class="ds-end-list" id="ds-end-list"></ul>
-        <div class="btns"><button class="btn primary" id="ds-share" type="button">Share your scan</button><button class="btn" id="ds-again" type="button">Play again</button><button class="btn" id="ds-menu" type="button">Other games</button></div>
-        <p class="ds-share-msg" id="ds-share-msg" role="status"></p>
-        <p class="muted">PXR 2.0 scans every new EU proposal for real: it reads the whole text and cites the passage behind each finding. <a href="how-it-works.html">See how it works</a>.</p>
+      <section id="sl-end" class="sl-panel" aria-labelledby="sl-end-h" hidden>
+        <h2 id="sl-end-h" tabindex="-1">End of the line</h2>
+        <p class="sl-end-score"><span id="sl-end-total">0</span><small> / 1,500</small></p>
+        <p>You reached <b id="sl-end-floor"></b>. <span id="sl-end-best"></span></p>
+        <div id="sl-end-games"></div>
+        <div class="btns"><button class="btn primary" id="sl-share" type="button">Share your run</button><button class="btn" id="sl-again" type="button">Ride again</button></div>
+        <p class="sl-share-msg" id="sl-share-msg" role="status"></p>
+        <p class="muted">PXR 2.0 digs through every new EU proposal the same way: it reads the whole text and cites the passage behind each finding. <a href="how-it-works.html">See how it works</a>.</p>
       </section>
+
+      <p class="muted note sl-note">Every prompt has a closed list of accepted answers, built from official sources: git's own command list, Python itself, the HTML standard, Wikipedia's list of programming languages, the EU treaties and the State Department's list of Secretaries. Rarity is our own estimate of how often people give each answer, not live player data.</p>
     </div>
 
     <div class="wrap"><p class="next"><a href="engineering.html">Next: Engineering →</a></p></div>
@@ -88,7 +120,7 @@
       <p class="muted">A student project. This is not an official U.S. Department of State website.</p>
     </div>
   </footer>
-  <script src="assets/js/deepscan-data.js?v=1" defer></script>
-  <script src="assets/js/deepscan.js?v=2" defer></script>
+  <script src="assets/js/sublevel-data.js?v=1" defer></script>
+  <script src="assets/js/sublevel.js?v=2" defer></script>
 </body>
 </html>
