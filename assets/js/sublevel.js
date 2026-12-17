@@ -193,7 +193,10 @@
 
   // ---------- state ----------
   // Each game is its own dive: start in the lobby, five prompts down, then surface.
-  var gi = 0, qi, game, results, timer, deadline, answered, last, booted = false;
+  // play.html?new starts over as a first-time player (for a shared device at the booth).
+  if (/[?&]new\b/.test(location.search)) ["sl-games", "sl-seen", "sl-best1"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  // Games finished in this browser, so a returning player skips the fixed game 1.
+  var gi = Number(store("sl-games")) || 0, back = false, qi, game, results, timer, deadline, answered, last, booted = false;
   var form = $("sl-form"), input = $("sl-input"), say = $("sl-say"), sayTimer;
 
   function pts(r) { return r.tier ? TIERS[r.tier - 1].pts : 0; }
@@ -228,7 +231,7 @@
     mode("intro");
     $("sl-intro").hidden = false;
     var first = gi === 0, best = store("sl-best1"), tag = $("sl-tag");
-    $("sl-sub").textContent = first ? "THE PXR 2.0 ELEVATOR GAME" : "GAME " + (gi + 1) + " · BACK ON TOP";
+    $("sl-sub").textContent = first ? "THE PXR 2.0 ELEVATOR GAME" : "GAME " + (gi + 1) + (back ? " · BACK ON TOP" : " · WELCOME BACK");
     tag.textContent = "";
     if (best) {
       tag.appendChild(document.createTextNode("Your best game: "));
@@ -412,6 +415,7 @@
     var z = zoneOf(floors())[2], pts = total();
     var best = Number(store("sl-best1") || 0);
     if (pts > best) store("sl-best1", String(pts));
+    store("sl-games", String(gi + 1));
     last = { n: gi + 1, zone: z, pts: pts, sq: results.map(function (r) { return r.tier ? TIERS[r.tier - 1].sq : "⬛"; }).join("") };
     endScreen("GAME " + (gi + 1) + " COMPLETE");
     $("sl-end-floor").textContent = z;
@@ -432,7 +436,7 @@
     $("sl-progress").textContent = "";
     ride(0, lobby);
   }
-  $("sl-surface").addEventListener("click", function () { gi += 1; surface(); });
+  $("sl-surface").addEventListener("click", function () { gi += 1; back = true; surface(); });
 
   function shareText() {
     return [(last.n === 1 ? "Sublevel game 1" : "Sublevel random dive") + ": reached the " + last.zone + " · " + last.pts + "/" + MAX, last.sq,
