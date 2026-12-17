@@ -105,7 +105,6 @@
     return Math.round(h * (h < 560 ? 0.66 : 0.64));
   }
 
-  // The phone keyboard is left to the browser: it pans the view down to the answer box and back.
   function fit() {
     stage.classList.toggle("short", stage.clientHeight < 560);
     ensurePool();
@@ -235,6 +234,7 @@
     $("sl-card").hidden = false;
     $("sl-count").textContent = "PROMPT " + (qi + 1) + " OF " + PER;
     $("sl-prompt").textContent = q.prompt;
+    $("sl-kbprompt").textContent = q.prompt;
     form.hidden = false;
     say.textContent = "";
     input.value = "";
@@ -419,6 +419,27 @@
     ride(0, newRun);
   });
   window.addEventListener("resize", fit);
+
+  // Phone keyboard: slide the whole page up so the answer bar sits on the keyboard, and back
+  // down when it closes. The page is never scrolled, so after the keyboard goes there is
+  // nothing for the browser to leave stuck; the transform does not upset taps.
+  var vv = window.visualViewport, cam = 0;
+  function camera() {
+    var open = vv && document.activeElement === input && vv.height < window.innerHeight * 0.8;
+    if (!open && (window.scrollY || (vv && vv.offsetTop))) window.scrollTo(0, 0);
+    var want = 0;
+    if (open) {
+      // Measured against the body, which moves with the bar, so a running slide doesn't skew it.
+      var bar = $("sl-bottom").getBoundingClientRect().bottom - document.body.getBoundingClientRect().top;
+      want = Math.max(0, Math.round(bar - vv.offsetTop - vv.height));
+    }
+    document.body.classList.toggle("kb", want > 0);
+    if (want !== cam) { cam = want; document.body.style.transform = cam ? "translateY(" + -cam + "px)" : ""; }
+  }
+  function cameraSoon() { [0, 120, 300, 600].forEach(function (t) { setTimeout(camera, t); }); }
+  if (vv) { vv.addEventListener("resize", camera); vv.addEventListener("scroll", camera); }
+  input.addEventListener("focus", cameraSoon);
+  input.addEventListener("blur", cameraSoon);
 
   fit();
   newRun();

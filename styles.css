@@ -719,8 +719,12 @@ main:focus { outline: none; }
 
 /* The Play page is exactly one screen (the small viewport, so the answer bar is never under the
    browser toolbar). It is not position: fixed, which breaks taps on iOS after the keyboard closes. */
-body.play { height: 100vh; height: 100svh; overflow: hidden;
+html:has(body.play) { overflow: hidden; }
+body.play { height: 100vh; height: 100svh; overflow: hidden; transition: transform 0.2s ease-out;
   display: flex; flex-direction: column; overscroll-behavior: none; }
+.sl-kbprompt { display: none; margin: 0 auto 0.4rem; max-width: 560px; color: #fff; font-weight: 700; font-size: 0.9375rem; }
+body.play.kb .sl-kbprompt:not(:empty) { display: block; }
+body.play.kb .sl-bottom { background: rgba(3, 8, 20, 0.92); padding-top: 10px; }
 body.play .topbar { position: relative; flex: none; }
 body.play main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 body.play .sl-stage { flex: 1; min-height: 0; }

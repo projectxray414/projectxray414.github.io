@@ -16,7 +16,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body class="play">
   <a class="skip" href="#main">Skip to content</a>
@@ -107,7 +107,8 @@
         <p class="sl-share-msg" id="sl-share-msg" role="status"></p>
       </section>
 
-      <div class="sl-bottom">
+      <div class="sl-bottom" id="sl-bottom">
+        <p class="sl-kbprompt" id="sl-kbprompt" aria-hidden="true"></p>
         <p class="sl-say" id="sl-say" role="status"></p>
         <form class="sl-form" id="sl-form" autocomplete="off" hidden>
           <div class="sl-ring" id="sl-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" pathLength="100"/><circle id="sl-ring-arc" cx="22" cy="22" r="19" pathLength="100"/></svg><span id="sl-secs">20</span></div>
@@ -123,6 +124,6 @@
   </main>
 
   <script src="assets/js/sublevel-data.js?v=2" defer></script>
-  <script src="assets/js/sublevel.js?v=9" defer></script>
+  <script src="assets/js/sublevel.js?v=10" defer></script>
 </body>
 </html>
