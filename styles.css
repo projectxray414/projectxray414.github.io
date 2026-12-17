@@ -522,7 +522,7 @@ main:focus { outline: none; }
 .sl-stage {
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --car-bottom: 64%;
-  position: relative; height: calc(100svh - 57px); min-height: 560px; overflow: hidden; background: #030814;
+  position: relative; height: 100%; overflow: hidden; background: #030814;
   font-family: var(--mono);
 }
 .sl-top { position: absolute; left: 0; right: 0; top: 0; height: 900px; z-index: 1; will-change: transform; }
@@ -542,8 +542,9 @@ main:focus { outline: none; }
 .sl-lobby { position: absolute; left: 50%; transform: translateX(-50%); top: 772px; width: min(520px, 92%); height: 128px;
   background: linear-gradient(90deg, #c9d3e0 0 8%, #a9b8cc 8% 10%, transparent 10% 90%, #a9b8cc 90% 92%, #c9d3e0 92%),
     linear-gradient(#ffe9b8, #f4d48a); border-top: 10px solid #dfe6ef; box-shadow: 0 -2px 0 #8fa3bf; }
-.sl-sign { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); padding: 2px 10px; background: #0a1630;
-  color: #63d3f2; font-size: 0.75rem; letter-spacing: 0.2em; border: 1px solid #63d3f2; white-space: nowrap; }
+.sl-pulley { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); width: 34px; height: 14px; background: #42557a;
+  border: 2px solid #8fa3bf; border-radius: 3px 3px 0 0; }
+.sl-pulley::after { content: ""; position: absolute; left: 50%; top: 2px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #c9d3e0; }
 .sl-street { position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: #54627a; }
 .sl-shaftcol { position: absolute; left: 50%; transform: translateX(-50%); top: 0; bottom: 0; width: 132px; z-index: 1;
   background:
@@ -594,7 +595,7 @@ main:focus { outline: none; }
   border: 3px solid #8fa3bf; border-radius: 4px; background: linear-gradient(#fff6dd, #e7edf6 30%);
   box-shadow: 0 0 0 1px #030814, 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 40px rgba(99, 211, 242, 0.15);
 }
-.sl-cable { position: absolute; left: calc(50% - 1px); bottom: 100%; width: 2px; height: 2000px; background: #8fa3bf; }
+.sl-cable { position: absolute; left: calc(50% - 1px); bottom: 100%; width: 2px; height: max(0px, calc(var(--depth, 0px) + 141px - 100%)); background: #8fa3bf; }
 .sl-guy { position: absolute; left: 50%; bottom: 0; width: 52px; height: 78px; transform: translateX(-50%); }
 .sl-car .door { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #9fb0c8, #cbd6e6 50%, #9fb0c8); transition: transform 0.25s ease; }
 .sl-car .door.l { left: 0; transform: translateX(-100%); border-right: 1px solid #7a8aa3; }
@@ -631,7 +632,7 @@ main:focus { outline: none; }
 .tc1 { color: #8fdcf5; } .tc2 { color: #7fe0a2; } .tc3 { color: #ff8a7a; } .tc4 { color: #ffd76a; } .tc5 { color: #c79bff; }
 .t0c { color: #8fa3bf; }
 
-.sl-intro, .sl-card, .sl-result, .sl-break, .sl-end { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); text-align: center; }
+.sl-intro, .sl-card, .sl-result, .sl-end { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); text-align: center; }
 .sl-intro { top: 7%; }
 .sl-intro h1 { font-family: var(--mono); font-size: clamp(2.5rem, 13vw, 4.5rem); letter-spacing: 0.12em; color: #fff;
   text-shadow: 3px 0 #a86bf2, -3px 0 #63d3f2, 0 0 30px rgba(99, 211, 242, 0.4); }
@@ -703,7 +704,7 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: no-preference) {
   .shake { animation: shake 0.3s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  .sl-result:not([hidden]), .sl-break:not([hidden]), .sl-end:not([hidden]) { animation: slpop 0.35s ease-out both; }
+  .sl-result:not([hidden]), .sl-end:not([hidden]) { animation: slpop 0.35s ease-out both; }
   @keyframes slpop { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 }
 @media (prefers-reduced-motion: reduce) { .sl-car .door { transition: none; } }
@@ -715,3 +716,28 @@ main:focus { outline: none; }
   .sl-sq { width: 20px; height: 20px; }
   .sl-plate { top: calc(var(--car-bottom) - 168px); }
 }
+
+/* The Play page is one screen: it follows the visible viewport (--vvh, --vvt set by sublevel.js),
+   so the answer bar sits on the keyboard when it is open and nothing scrolls. */
+body.play { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh); overflow: hidden;
+  display: flex; flex-direction: column; overscroll-behavior: none; }
+body.play .topbar { position: relative; flex: none; }
+body.play main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+body.play .sl-stage { flex: 1; min-height: 0; }
+body.play.kb .topbar { display: none; }
+.sl-src { color: #8fa3bf; font-size: 0.8125rem; }
+/* Short screens, and phones with the keyboard open */
+.sl-stage.short .sl-car { width: 62px; height: 82px; top: calc(var(--car-bottom) - 82px); }
+.sl-stage.short .sl-guy { width: 40px; height: 60px; }
+.sl-stage.short .sl-card { top: 64px; padding: 0.6rem 0.8rem; }
+.sl-stage.short .sl-hintline { display: none; }
+.sl-stage.short .sl-prompt { font-size: 1.125rem; }
+.sl-stage.short .sl-hud { top: 6px; }
+.sl-stage.short .sl-box { padding: 3px 8px; }
+.sl-stage.short .sl-links button { min-height: 30px; }
+.sl-stage.short .sl-plate { top: calc(var(--car-bottom) - 124px); font-size: 0.9375rem; }
+.sl-stage.short .sl-result { top: 60px; }
+.sl-stage.short .sl-big { font-size: 2.25rem; }
+.sl-game-line { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: baseline; margin: 0 auto; padding: 0.4rem 0;
+  max-width: 320px; border-bottom: 1px solid #2a4168; text-align: left; color: #8fa3bf; font-size: 0.875rem; }
+.sl-game-line b { color: #fff; text-transform: uppercase; letter-spacing: 0.05em; }

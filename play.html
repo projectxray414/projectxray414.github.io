@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Sublevel | Project X-Ray 2.0</title>
   <meta name="description" content="Sublevel: ride the elevator down by naming answers nobody else would. Three games on code, the EU and diplomacy, from the PXR 2.0 team.">
   <meta name="theme-color" content="#030B1F">
@@ -16,9 +16,9 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=24">
+  <link rel="stylesheet" href="styles.css?v=26">
 </head>
-<body>
+<body class="play">
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="topbar">
@@ -40,7 +40,7 @@
       <div class="sl-shaftcol" id="sl-shaftcol" aria-hidden="true"></div>
       <div class="sl-top" id="sl-top" aria-hidden="true">
         <div class="sl-sky"><span class="sl-moon"></span><span class="sl-city"></span></div>
-        <div class="sl-lobby"><span class="sl-sign">PXR 2.0</span></div>
+        <div class="sl-lobby"><span class="sl-pulley"></span></div>
         <div class="sl-street"></div>
       </div>
 
@@ -69,20 +69,21 @@
 
       <div class="sl-hud">
         <div class="sl-box"><span>LEVEL</span><b class="sl-led" id="sl-zone">Lobby</b></div>
-        <div class="sl-mid"><div class="sl-sqs" id="sl-progress"></div><span id="sl-round">ROUND 1 OF 3</span></div>
+        <div class="sl-mid"><div class="sl-sqs" id="sl-progress"></div><span id="sl-round">GAME 1 OF 3</span></div>
         <div class="sl-box right"><span>SCORE</span><b id="sl-score">0</b></div>
       </div>
 
       <section class="sl-intro" id="sl-intro" aria-labelledby="sl-title">
         <h1 id="sl-title">SUBLEVEL</h1>
-        <p class="sl-sub">THE PXR 2.0 ELEVATOR GAME</p>
-        <p class="sl-tag">15 prompts · 20 seconds each · rarer answers go deeper</p>
+        <p class="sl-sub" id="sl-sub">THE PXR 2.0 ELEVATOR GAME</p>
+        <p class="sl-tag" id="sl-tag"></p>
         <button class="sl-go" id="sl-start" type="button">▼ GOING DOWN ▼</button>
-        <details class="sl-how">
+        <details class="sl-how" id="sl-how">
           <summary>How to play</summary>
-          <p>Name any correct answer to the prompt. The fewer people who'd say it, the more it scores and the further the elevator drops: 4 floors for a common answer, up to 100 for the mythical one. Three rounds of five.</p>
+          <p>Name any correct answer to the prompt. The fewer people who'd say it, the more it scores and the further the elevator drops: 4 floors for a common answer, up to 100 for the mythical one. Three games of five prompts, and you surface between them.</p>
           <ul class="sl-tiers"><li class="tc1">Common 10</li><li class="tc2">Uncommon 25</li><li class="tc3">Rare 50</li><li class="tc4">Legendary 75</li><li class="tc5">Mythical 100</li></ul>
           <p>Each prompt has exactly one mythical answer.</p>
+          <p class="sl-src">Accepted answers come from official lists: git's own commands, Python itself, the HTML standard, Wikipedia's list of programming languages, the EU treaties and the State Department's list of Secretaries. Rarity is our own estimate.</p>
         </details>
         <p class="sl-best" id="sl-best"></p>
       </section>
@@ -95,20 +96,14 @@
 
       <div class="sl-result" id="sl-result" role="status" hidden></div>
 
-      <section class="sl-break" id="sl-break" aria-labelledby="sl-break-h" hidden>
-        <h2 id="sl-break-h"></h2>
-        <p id="sl-break-pts"></p>
-        <div class="sl-sqs big" id="sl-break-sq"></div>
-      </section>
-
       <section class="sl-end" id="sl-end" aria-labelledby="sl-end-h" hidden>
         <h2 id="sl-end-h" tabindex="-1">END OF THE LINE</h2>
         <p class="sl-end-floor">You reached the <b class="sl-led" id="sl-end-floor"></b></p>
         <p class="sl-end-depth" id="sl-end-depth"></p>
-        <p class="sl-end-total"><span id="sl-end-total">0</span><small> / 1,500</small></p>
+        <p class="sl-end-total"><span id="sl-end-total">0</span><small id="sl-end-max"> / 500</small></p>
         <div class="sl-end-sq" id="sl-end-sq"></div>
         <p class="sl-best" id="sl-end-best"></p>
-        <div class="sl-end-btns"><button class="sl-go small" id="sl-share" type="button">SHARE</button><button class="sl-go small ghost" id="sl-again" type="button">RIDE AGAIN</button></div>
+        <div class="sl-end-btns"><button class="sl-go small" id="sl-share" type="button">SHARE</button><button class="sl-go small" id="sl-surface" type="button">SURFACE ▲</button><button class="sl-go small ghost" id="sl-again" type="button" hidden>RIDE AGAIN</button></div>
         <p class="sl-share-msg" id="sl-share-msg" role="status"></p>
       </section>
 
@@ -125,19 +120,9 @@
       </div>
     </div>
 
-    <div class="wrap">
-      <p class="muted note sl-note">Every prompt has a closed list of accepted answers, built from official sources: git's own command list, Python itself, the HTML standard, Wikipedia's list of programming languages, the EU treaties and the State Department's list of Secretaries. Rarity is our own estimate, not live player data.</p>
-      <p class="next"><a href="engineering.html">Next: Engineering →</a></p>
-    </div>
   </main>
 
-  <footer>
-    <div class="wrap">
-      <p>Project X-Ray 2.0 · CSE 120 Capstone, UC Merced, Fall 2026</p>
-      <p class="muted">A student project. This is not an official U.S. Department of State website.</p>
-    </div>
-  </footer>
   <script src="assets/js/sublevel-data.js?v=2" defer></script>
-  <script src="assets/js/sublevel.js?v=4" defer></script>
+  <script src="assets/js/sublevel.js?v=7" defer></script>
 </body>
 </html>

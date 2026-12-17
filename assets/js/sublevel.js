@@ -13,11 +13,11 @@
   ];
   // Each zone starts at a floor and has its own look (.z-<id> in styles.css).
   var ZONES = [
-    [0, "lobby", "Lobby"], [1, "parking", "Parking"], [15, "mail", "Mailroom"], [60, "records", "Records"],
-    [150, "archives", "Archives"], [350, "servers", "Server Room"], [600, "vault", "Vault"],
-    [900, "storage", "Deep Storage"], [1200, "classified", "Classified"]
+    [0, "lobby", "Lobby"], [1, "parking", "Parking"], [10, "mail", "Mailroom"], [30, "records", "Records"],
+    [70, "archives", "Archives"], [130, "servers", "Server Room"], [220, "vault", "Vault"],
+    [320, "storage", "Deep Storage"], [420, "classified", "Classified"]
   ];
-  var PER = 5, MAX = ROUNDS.length * PER * 100;
+  var PER = 5, GAMES = ROUNDS.length, MAX = GAMES * PER * 100;
   var SECONDS = 20, FH = 92, SKY = 900;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
@@ -100,7 +100,24 @@
   var pos = 0, anim = 0;
   var PROPS = ["a", "b", "c", "b", "a", "c"];
 
-  function carBottom() { return Math.round(stage.clientHeight * 0.64); }
+  function carBottom() {
+    var h = stage.clientHeight;
+    return Math.round(h * (h < 560 ? 0.66 : 0.64));
+  }
+
+  // Fit the page to the visible viewport, so the answer bar rides on top of a phone keyboard.
+  var vv = window.visualViewport;
+  function fit() {
+    var b = document.body;
+    if (vv) {
+      b.style.setProperty("--vvh", vv.height + "px");
+      b.style.setProperty("--vvt", vv.offsetTop + "px");
+      b.classList.toggle("kb", vv.height < window.innerHeight * 0.75 && document.activeElement === input);
+    }
+    stage.classList.toggle("short", stage.clientHeight < 560);
+    ensurePool();
+    draw();
+  }
 
   function ensurePool() {
     var need = Math.ceil(stage.clientHeight / FH) + 3;
@@ -116,6 +133,7 @@
   function draw() {
     var cb = carBottom(), H = stage.clientHeight;
     stage.style.setProperty("--car-bottom", cb + "px");
+    stage.style.setProperty("--depth", Math.round(pos * FH) + "px");
     var ground = cb - pos * FH;
     skyTop.style.transform = "translateY(" + (ground - SKY) + "px)";
     skyTop.hidden = ground < -20;
@@ -167,51 +185,57 @@
   }
 
   // ---------- state ----------
-  var ri, qi, results, timer, deadline, answered;
+  // Each game is its own dive: start in the lobby, five prompts down, then surface.
+  var gi, qi, results, timer, deadline, answered, scores;
   var form = $("sl-form"), input = $("sl-input"), say = $("sl-say");
 
-  function total() { return results.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].pts : 0); }, 0); }
+  function pts(r) { return r.tier ? TIERS[r.tier - 1].pts : 0; }
+  function total() { return results.reduce(function (s, r) { return s + pts(r); }, 0); }
   function floors() { return results.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].fl : 0); }, 0); }
 
   function mode(m) {
     stage.setAttribute("data-mode", m);
-    ["sl-intro", "sl-card", "sl-result", "sl-break", "sl-end"].forEach(function (id) { $(id).hidden = true; });
+    ["sl-intro", "sl-card", "sl-result", "sl-end"].forEach(function (id) { $(id).hidden = true; });
     form.hidden = true;
     $("sl-next").hidden = true;
     $("sl-plate").hidden = true;
   }
 
-  function squares(list, into) {
+  function squares(list, into, live) {
     into.textContent = "";
     for (var i = 0; i < PER; i++) {
       var r = list[i];
-      into.appendChild(el("span", "sl-sq" + (r ? " t" + (r.tier || 0) : "") + (i === list.length && into.id === "sl-progress" ? " now" : "")));
+      into.appendChild(el("span", "sl-sq" + (r ? " t" + (r.tier || 0) : "") + (live && i === list.length ? " now" : "")));
     }
   }
 
   function hud() {
     $("sl-score").textContent = total().toLocaleString("en-US");
-    $("sl-round").textContent = "ROUND " + (ri + 1) + " OF " + ROUNDS.length;
-    squares(roundResults(ri), $("sl-progress"));
+    $("sl-round").textContent = "GAME " + (gi + 1) + " OF " + GAMES;
+    squares(results, $("sl-progress"), true);
   }
 
-  function roundResults(r) { return results.filter(function (x) { return x.round === r; }); }
-
-  function intro() {
+  // The lobby screen, before the first game and between games.
+  function lobby() {
     mode("intro");
     $("sl-intro").hidden = false;
+    var first = gi === 0;
+    $("sl-sub").textContent = first ? "THE PXR 2.0 ELEVATOR GAME" : "GAME " + (gi + 1) + " OF " + GAMES;
+    $("sl-tag").textContent = first ? "3 games · 5 prompts each · 20 seconds a prompt · rarer answers go deeper" : "Back on the surface. Five new prompts below.";
+    $("sl-how").hidden = !first;
     var best = store("sl-best");
-    $("sl-best").textContent = best ? "Your best: " + Number(best).toLocaleString("en-US") + " of " + MAX.toLocaleString("en-US") : "";
+    $("sl-best").textContent = first && best ? "Your best: " + Number(best).toLocaleString("en-US") + " of " + MAX.toLocaleString("en-US") : "";
   }
 
-  function start() {
-    ri = 0; qi = 0; results = [];
-    stage.scrollIntoView({ block: "start" });
+  function newRun() { gi = 0; scores = []; lobby(); }
+
+  function startGame() {
+    qi = 0; results = [];
     if (pos > 0) ride(0, ask); else ask();
   }
 
   function ask() {
-    var q = ROUNDS[ri][qi];
+    var q = ROUNDS[gi][qi];
     answered = false;
     mode("ask");
     hud();
@@ -239,7 +263,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (answered || !input.value.trim()) return;
-    var v = judge(ROUNDS[ri][qi], input.value);
+    var v = judge(ROUNDS[gi][qi], input.value);
     if (v && v.reject) return flash(v.reject);
     if (!v) return flash("“" + input.value.trim() + "” isn't on our list. Try again.");
     finish(v, null);
@@ -259,8 +283,8 @@
     answered = true;
     clearInterval(timer);
     input.blur();
-    var q = ROUNDS[ri][qi];
-    var r = { round: ri, tier: 0, answer: null };
+    var q = ROUNDS[gi][qi];
+    var r = { tier: 0, answer: null };
     if (v) { r.tier = q.answers[v.idx][1]; r.answer = q.answers[v.idx][0]; }
     var before = floors();
     results.push(r);
@@ -292,57 +316,91 @@
       box.appendChild(el("p", "sl-quip", "The doors stay shut."));
     }
     var last = qi + 1 === PER;
-    var btn = $("sl-next");
-    btn.textContent = last ? (ri + 1 === ROUNDS.length ? "SEE YOUR RUN ▼" : "END OF ROUND ▼") : "NEXT ▼";
-    btn.hidden = false;
-    btn.onclick = function () {
-      if (!last) { qi += 1; ask(); }
-      else if (ri + 1 === ROUNDS.length) { end(); }
-      else { roundBreak(); }
-    };
-    btn.focus({ preventScroll: true });
-  }
-
-  function roundBreak() {
-    mode("break");
-    var mine = roundResults(ri);
-    var pts = mine.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].pts : 0); }, 0);
-    $("sl-break").hidden = false;
-    $("sl-break-h").textContent = "ROUND " + (ri + 1) + " COMPLETE";
-    $("sl-break-pts").textContent = "+" + pts + " this round";
-    squares(mine, $("sl-break-sq"));
-    var btn = $("sl-next");
-    btn.textContent = "ROUND " + (ri + 2) + " ▼";
-    btn.hidden = false;
-    btn.onclick = function () { ri += 1; qi = 0; ask(); };
-    btn.focus({ preventScroll: true });
-  }
-
-  function end() {
-    mode("end");
-    var t = total(), best = Number(store("sl-best") || 0);
-    if (t > best) store("sl-best", String(t));
-    $("sl-end").hidden = false;
-    $("sl-end-floor").textContent = zoneOf(floors())[2];
-    $("sl-end-depth").textContent = floors().toLocaleString("en-US") + " floors down";
-    $("sl-end-total").textContent = t.toLocaleString("en-US");
-    $("sl-end-best").textContent = t > best ? (best ? "A new best." : "") : "Your best: " + best.toLocaleString("en-US");
-    var rows = $("sl-end-sq");
-    rows.textContent = "";
-    ROUNDS.forEach(function (_, i) {
-      var row = el("div", "sl-sqs");
-      squares(roundResults(i), row);
-      rows.appendChild(row);
+    nextButton(last ? "END OF THE LINE ▼" : "NEXT ▼", function () {
+      if (last) gameOver(); else { qi += 1; ask(); }
     });
+  }
+
+  function nextButton(label, fn) {
+    var btn = $("sl-next");
+    btn.textContent = label;
+    btn.hidden = false;
+    btn.onclick = fn;
+    btn.focus({ preventScroll: true });
+  }
+
+  function endScreen(title) {
+    mode("end");
+    $("sl-end").hidden = false;
+    $("sl-end-h").textContent = title;
     $("sl-share-msg").textContent = "";
     $("sl-end-h").focus({ preventScroll: true });
   }
 
-  function shareText() {
-    var lines = ["Sublevel: reached the " + zoneOf(floors())[2] + " · " + total() + "/" + MAX];
-    ROUNDS.forEach(function (_, i) {
-      lines.push(roundResults(i).map(function (r) { return r.tier ? TIERS[r.tier - 1].sq : "⬛"; }).join(""));
+  // One game's result at the bottom of its dive.
+  function gameOver() {
+    var z = zoneOf(floors())[2];
+    scores.push({ zone: z, pts: total(), floors: floors(), sq: results.map(function (r) { return r.tier ? TIERS[r.tier - 1].sq : "⬛"; }).join("") });
+    endScreen("GAME " + (gi + 1) + " COMPLETE");
+    $("sl-end-floor").textContent = z;
+    $("sl-end-depth").textContent = floors() + " floors down";
+    $("sl-end-total").textContent = total();
+    $("sl-end-max").textContent = " / 500";
+    var rows = $("sl-end-sq");
+    rows.textContent = "";
+    var row = el("div", "sl-sqs");
+    squares(results, row);
+    rows.appendChild(row);
+    $("sl-end-best").textContent = "";
+    $("sl-again").hidden = true;
+    $("sl-surface").hidden = false;
+  }
+
+  $("sl-surface").addEventListener("click", function () {
+    mode("ride");
+    $("sl-score").textContent = "0";
+    $("sl-progress").textContent = "";
+    ride(0, function () {
+      gi += 1;
+      if (gi < GAMES) lobby(); else runOver();
     });
+  });
+
+  // All three games done: one line per dive, no answers.
+  function runOver() {
+    var sum = scores.reduce(function (s, g) { return s + g.pts; }, 0);
+    var best = Number(store("sl-best") || 0);
+    if (sum > best) store("sl-best", String(sum));
+    endScreen("ALL DIVES COMPLETE");
+    $("sl-score").textContent = sum.toLocaleString("en-US");
+    $("sl-end-floor").textContent = scores.reduce(function (a, g) { return g.floors > a.floors ? g : a; }).zone;
+    $("sl-end-depth").textContent = "Your deepest dive";
+    $("sl-end-total").textContent = sum.toLocaleString("en-US");
+    $("sl-end-max").textContent = " / " + MAX.toLocaleString("en-US");
+    var rows = $("sl-end-sq");
+    rows.textContent = "";
+    scores.forEach(function (g, i) {
+      var line = el("p", "sl-game-line");
+      line.appendChild(el("span", null, "Game " + (i + 1)));
+      line.appendChild(el("b", null, g.zone));
+      line.appendChild(el("span", null, g.pts + " pts"));
+      rows.appendChild(line);
+    });
+    $("sl-end-best").textContent = sum > best ? (best ? "A new best." : "") : "Your best: " + best.toLocaleString("en-US");
+    $("sl-again").hidden = false;
+    $("sl-surface").hidden = true;
+  }
+
+  function shareText() {
+    var lines = [];
+    if (stage.getAttribute("data-mode") === "end" && !$("sl-surface").hidden) {
+      var g = scores[scores.length - 1];
+      lines.push("Sublevel game " + scores.length + ": reached the " + g.zone + " · " + g.pts + "/500", g.sq);
+    } else {
+      var sum = scores.reduce(function (s, x) { return s + x.pts; }, 0);
+      lines.push("Sublevel: " + sum + "/" + MAX);
+      scores.forEach(function (x) { lines.push(x.sq + " " + x.zone); });
+    }
     lines.push("https://projectxray414.github.io/play.html");
     return lines.join("\n");
   }
@@ -358,17 +416,20 @@
       msg.textContent = text;
     }
   });
-  $("sl-start").addEventListener("click", start);
-  $("sl-again").addEventListener("click", start);
+  $("sl-start").addEventListener("click", startGame);
+  $("sl-again").addEventListener("click", newRun);
   $("sl-quit").addEventListener("click", function () {
     clearInterval(timer);
+    input.blur();
+    mode("ride");
     $("sl-score").textContent = "0";
-    intro();
-    ride(0);
+    ride(0, newRun);
   });
-  window.addEventListener("resize", function () { ensurePool(); draw(); });
+  window.addEventListener("resize", fit);
+  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  input.addEventListener("focus", function () { setTimeout(fit, 50); setTimeout(fit, 350); });
+  input.addEventListener("blur", function () { setTimeout(fit, 50); setTimeout(fit, 350); });
 
-  ensurePool();
-  draw();
-  intro();
+  fit();
+  newRun();
 })();
