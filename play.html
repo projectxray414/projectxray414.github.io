@@ -22,7 +22,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=52">
+  <link rel="stylesheet" href="styles.css?v=53">
   <script data-goatcounter="https://pxr414.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body class="play">
@@ -43,6 +43,11 @@
     <noscript><div class="wrap"><p class="sl-noscript">Sublevel needs JavaScript. Everything else on this site works without it: try <a href="how-it-works.html">How it works</a> or the <a href="faq.html">Questions</a>.</p></div></noscript>
 
     <div class="sl-stage" id="sl-stage" data-mode="intro">
+      <svg class="sl-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="sl-mblur" x="0" y="-10%" width="100%" height="120%" color-interpolation-filters="sRGB">
+          <feGaussianBlur id="sl-mblur-g" stdDeviation="0 0" edgeMode="duplicate"></feGaussianBlur>
+        </filter>
+      </svg>
       <div class="sl-floors" id="sl-floors" aria-hidden="true"></div>
       <div class="sl-shaftcol" id="sl-shaftcol" aria-hidden="true"></div>
       <div class="sl-top" id="sl-top" aria-hidden="true">
@@ -144,6 +149,6 @@
   </main>
 
   <script src="assets/js/sublevel-data.js?v=7" defer></script>
-  <script src="assets/js/sublevel.js?v=29" defer></script>
+  <script src="assets/js/sublevel.js?v=30" defer></script>
 </body>
 </html>

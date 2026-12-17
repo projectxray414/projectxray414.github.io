@@ -165,6 +165,17 @@
     $("sl-zone").textContent = zoneOf(Math.round(pos))[2];
   }
 
+  // Motion blur: the building blurs up and down by how far it moved this frame (px at 60 fps). The car stays sharp.
+  var mblur = $("sl-mblur-g"), blurNow = 0;
+  function blur(px) {
+    var b = Math.min(16, Math.round(px * 0.3 * 2) / 2);
+    if (b < 1) b = 0;
+    if (b === blurNow) return;
+    blurNow = b;
+    if (b) mblur.setAttribute("stdDeviation", "0 " + b);
+    stage.classList.toggle("mblur", b > 0);
+  }
+
   // Doors close, the building slides up past the car, doors open.
   function ride(to, done) {
     var car = $("sl-car"), from = pos;
@@ -179,14 +190,17 @@
     car.classList.add("moving");
     sfx.whoosh(ms + 260);
     setTimeout(function () {
-      var t0 = performance.now();
+      var t0 = performance.now(), prev = t0;
       (function frame(now) {
         var k = Math.min(1, (now - t0) / ms);
         var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        var was = pos;
         pos = from + (to - from) * e;
         draw();
+        blur(Math.abs(pos - was) * FH / Math.max(1, now - prev) * 16.7);
+        prev = now;
         if (k < 1) { anim = requestAnimationFrame(frame); return; }
-        pos = to; draw();
+        pos = to; draw(); blur(0);
         car.classList.remove("moving");
         sfx.ding();
         if (done) setTimeout(done, 280);

@@ -560,6 +560,8 @@ main:focus { outline: none; }
 }
 .sl-top { position: absolute; left: 0; right: 0; top: 0; height: 900px; z-index: 1; will-change: transform; }
 .sl-floors { position: absolute; inset: 0; }
+.sl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sl-stage.mblur :is(.sl-floors, .sl-shaftcol, .sl-top) { filter: url(#sl-mblur); }
 .sl-sky { position: absolute; left: 0; right: 0; top: 0; height: 900px;
   background: linear-gradient(#050b1f 0%, #0d1f45 45%, #1f4f80 78%, #3f7fb0 100%); }
 .sl-moon { position: absolute; right: 7%; top: 706px; width: 30px; height: 30px; border-radius: 50%;
