@@ -789,3 +789,21 @@ body.play .sl-stage { flex: 1; min-height: 0; }
 .pcard img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
 .pcard small { display: block; color: var(--muted); font-weight: 400; font-size: 0.8125rem; }
 .pager a.pcard.pc-next { flex-direction: row-reverse; text-align: right; margin-left: auto; padding: 0.6rem 0.6rem 0.6rem 1rem; }
+
+/* Small actions (back to Team, view the full screen, show as a table) are chips, not bare links. */
+.eyebrow a, .full a, .table-view summary {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 1rem; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 0.875rem; font-weight: 600; text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.eyebrow a:hover, .full a:hover, .table-view summary:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.eyebrow a { padding-left: 0.8rem; }
+.full a::before { content: ""; width: 0.9em; height: 0.9em; flex: none; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.table-view summary { list-style: none; }
+.table-view summary::-webkit-details-marker { display: none; }
+.table-view summary::before { content: "▸"; font-size: 0.8em; transition: transform 0.15s ease; }
+.table-view[open] summary::before { transform: rotate(90deg); }
+.table-view[open] summary { margin-bottom: 0.75rem; }
+@media (prefers-reduced-motion: reduce) { .eyebrow a, .full a, .table-view summary, .table-view summary::before { transition: none; } }
+.person .eyebrow { margin-bottom: 1rem; }
