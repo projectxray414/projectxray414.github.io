@@ -204,6 +204,7 @@
   function floors() { return results.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].fl : 0); }, 0); }
 
   function mode(m) {
+    if (m !== "intro" && m !== "end") stopDance();
     stage.setAttribute("data-mode", m);
     ["sl-intro", "sl-card", "sl-result", "sl-end"].forEach(function (id) { $(id).hidden = true; });
     form.hidden = true;
@@ -489,6 +490,76 @@
   input.addEventListener("focus", cameraSoon);
   input.addEventListener("click", cameraSoon);
   input.addEventListener("blur", cameraSoon);
+
+  // Easter egg: tap the rider on the start or end screen and he dances to a short original beat, made here
+  // with Web Audio so there is no file to load. Tap again to stop.
+  var BPM = 128, EIGHTH = 30 / BPM, LOOPS = 2, audio = null, song = null, noteTimer = null, danceEnd = null;
+  var BASS = [45, 41, 48, 43];
+  var LEAD = [76, 0, 69, 72, 76, 0, 74, 72, 72, 0, 69, 72, 77, 0, 76, 72, 79, 0, 76, 72, 76, 0, 79, 76, 74, 0, 71, 67, 71, 74, 71, 0];
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function tone(out, type, freq, t, len, vol) {
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.02);
+  }
+  function noise(out, t, len, vol, filter, freq) {
+    var b = audio.createBuffer(1, Math.ceil(audio.sampleRate * len), audio.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var n = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    n.buffer = b; f.type = filter; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    n.connect(f); f.connect(g); g.connect(out); n.start(t);
+  }
+  function kick(out, t) {
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.2);
+  }
+  function playSong() {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    var out = audio.createGain(), t0 = audio.currentTime + 0.05;
+    out.gain.value = 0.16; out.connect(audio.destination);
+    for (var loop = 0; loop < LOOPS; loop++) {
+      for (var i = 0; i < 32; i++) {
+        var t = t0 + (loop * 32 + i) * EIGHTH, root = BASS[i >> 3];
+        tone(out, "triangle", hz(root + (i % 2 ? 12 : 0)), t, EIGHTH * 0.9, 0.5);
+        if (LEAD[i]) tone(out, "square", hz(LEAD[i]), t, EIGHTH * 0.85, 0.12);
+        if (i % 2 === 0) kick(out, t);
+        if (i % 4 === 2) noise(out, t, 0.12, 0.35, "bandpass", 1800);
+        if (i % 2 === 1) noise(out, t, 0.04, 0.2, "highpass", 7000);
+      }
+    }
+    return out;
+  }
+  function stopDance() {
+    if (!song) return;
+    try { song.gain.setTargetAtTime(0, audio.currentTime, 0.05); } catch (e) {}
+    var s = song; song = null;
+    setTimeout(function () { s.disconnect(); }, 300);
+    clearInterval(noteTimer); clearTimeout(danceEnd);
+    stage.classList.remove("dancing");
+  }
+  function dance() {
+    var m = stage.getAttribute("data-mode");
+    if (m !== "intro" && m !== "end") return;
+    if (song) { stopDance(); return; }
+    try { song = playSong(); } catch (e) { song = null; }
+    stage.classList.add("dancing");
+    var car = $("sl-car"), n = 0;
+    noteTimer = setInterval(function () {
+      var note = el("span", "sl-note", n++ % 3 ? "♪" : "♫");
+      note.style.left = (15 + Math.random() * 55) + "%";
+      note.style.setProperty("--dx", (Math.random() * 40 - 20).toFixed(0) + "px");
+      car.appendChild(note);
+      setTimeout(function () { note.remove(); }, 1700);
+    }, EIGHTH * 2000);
+    danceEnd = setTimeout(stopDance, LOOPS * 32 * EIGHTH * 1000 + 300);
+    count("sublevel-dance");
+  }
+  $("sl-car").addEventListener("click", dance);
 
   fit();
   lobby();

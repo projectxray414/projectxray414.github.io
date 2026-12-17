@@ -634,6 +634,32 @@ main:focus { outline: none; }
 .sl-car .door.l { left: 0; transform: translateX(-100%); border-right: 1px solid #7a8aa3; }
 .sl-car .door.r { right: 0; transform: translateX(100%); border-left: 1px solid #7a8aa3; }
 .sl-cab { position: absolute; inset: 0; overflow: hidden; }
+/* Tap the rider on the start or end screen and he dances to a short beat (sublevel.js). */
+.sl-stage:is([data-mode="intro"], [data-mode="end"]) .sl-car { cursor: pointer; }
+/* The start panel covers the stage; only its content takes taps, so the rider can be tapped through it. */
+.sl-intro { pointer-events: none; }
+.sl-intro > * { pointer-events: auto; }
+.sl-guy .g-free { opacity: 0; }
+.sl-guy g, .sl-guy .g-leg, .sl-guy .g-free { transform-box: fill-box; }
+.sl-note { position: absolute; bottom: 70%; z-index: 4; color: #ffd76a; font-size: 1.375rem; font-weight: 700; pointer-events: none;
+  text-shadow: 0 0 2px #030814, 0 0 2px #030814, 0 0 10px rgba(255, 215, 106, 0.6); animation: sl-note 1.6s ease-out forwards; }
+@keyframes sl-note { from { transform: translate(0, 0) rotate(-10deg); opacity: 1; } to { transform: translate(var(--dx, 14px), -70px) rotate(12deg); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .dancing .sl-guy .g-all { transform-origin: 50% 100%; animation: sl-lean 0.94s ease-in-out infinite; }
+  .dancing .sl-guy .g-bob { animation: sl-bob 0.47s ease-in-out infinite; }
+  .dancing .sl-guy .g-head { transform-origin: 50% 90%; animation: sl-nod 0.47s ease-in-out infinite; }
+  .dancing .sl-guy .g-arm { transform-origin: 30% 0%; animation: sl-swing 0.47s ease-in-out infinite alternate; }
+  .dancing .sl-guy .g-leg.l { animation: sl-step 0.47s ease-in-out infinite; }
+  .dancing .sl-guy .g-leg.r { animation: sl-step 0.47s ease-in-out -0.235s infinite; }
+  .dancing .sl-guy .g-free { opacity: 1; transform-origin: 80% 90%; animation: sl-wave 0.47s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) { .sl-note { animation: none; opacity: 0; } }
+@keyframes sl-lean { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes sl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes sl-nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+@keyframes sl-swing { from { transform: rotate(10deg); } to { transform: rotate(-45deg); } }
+@keyframes sl-step { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes sl-wave { from { transform: rotate(-25deg); } to { transform: rotate(20deg); } }
 .sl-car.moving .door { transform: none; }
 .sl-plate { position: absolute; left: 50%; top: calc(var(--car-bottom) - 150px); transform: translateX(-50%); z-index: 3; margin: 0;
   max-width: 90%; padding: 0.35rem 0.9rem; background: #0a1630; border: 2px solid #ff7a5c; color: #ff7a5c; font-weight: 700;
@@ -670,6 +696,35 @@ main:focus { outline: none; }
 .sl-intro { top: 7%; bottom: 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 12px; }
 .sl-intro h1 { font-family: var(--mono); font-size: clamp(2.5rem, 13vw, 4.5rem); letter-spacing: 0.12em; color: #fff;
   text-shadow: 3px 0 #a86bf2, -3px 0 #63d3f2, 0 0 30px rgba(99, 211, 242, 0.4); }
+/* Every few seconds the title glitches for a moment: shifted color slices and a skew. Two cycles of different
+   lengths so the glitches don't land on a steady beat. */
+.sl-intro h1 { position: relative; }
+.sl-intro h1::before, .sl-intro h1::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; text-shadow: none; }
+.sl-intro h1::before { color: #63d3f2; }
+.sl-intro h1::after { color: #a86bf2; }
+@media (prefers-reduced-motion: no-preference) {
+  .sl-intro h1 { animation: sl-glitch 7.3s steps(1) infinite; }
+  .sl-intro h1::before { animation: sl-slice-a 7.3s steps(1) infinite; }
+  .sl-intro h1::after { animation: sl-slice-b 11.9s steps(1) infinite; }
+}
+@keyframes sl-glitch {
+  0%, 93%, 100% { transform: none; }
+  93.6% { transform: skewX(-8deg) translateX(-2px); text-shadow: -5px 0 #a86bf2, 5px 0 #63d3f2, 0 0 30px rgba(99, 211, 242, 0.4); }
+  94.4% { transform: skewX(5deg) translateX(2px); }
+  95.2% { transform: none; text-shadow: 3px 0 #a86bf2, -3px 0 #63d3f2, 0 0 30px rgba(99, 211, 242, 0.4); }
+}
+@keyframes sl-slice-a {
+  0%, 93%, 96%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+  93.6% { opacity: 0.85; transform: translateX(-6px); clip-path: inset(12% 0 62% 0); }
+  94.4% { opacity: 0.85; transform: translateX(5px); clip-path: inset(58% 0 18% 0); }
+  95.2% { opacity: 0.85; transform: translateX(-3px); clip-path: inset(34% 0 44% 0); }
+}
+@keyframes sl-slice-b {
+  0%, 96%, 98.5%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+  96.4% { opacity: 0.8; transform: translateX(6px); clip-path: inset(40% 0 35% 0); }
+  97.2% { opacity: 0.8; transform: translateX(-5px); clip-path: inset(8% 0 75% 0); }
+  97.9% { opacity: 0.8; transform: translateX(3px); clip-path: inset(70% 0 6% 0); }
+}
 .sl-sub { margin: 0.75rem 0 0; color: #63d3f2; letter-spacing: 0.35em; font-size: 0.8125rem; }
 .sl-tag { margin: 0.5rem auto 1.25rem; color: #c4d6ec; font-size: 0.8125rem; max-width: none; text-wrap: balance; }
 .sl-tag b { color: #ffd76a; font-size: 1rem; }
