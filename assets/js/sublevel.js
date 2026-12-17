@@ -467,6 +467,16 @@
     ride(0, lobby);
   }
   $("sl-surface").addEventListener("click", function () { gi += 1; back = true; surface(); });
+  // Space moves on (Next, or Surface at the end) so keyboard players never need the mouse. Not while typing an
+  // answer, and not on a focused button, which Space already presses.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== " " || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA" || t === "BUTTON" || t === "A" || e.target.isContentEditable) return;
+    var next = $("sl-next"), m = stage.getAttribute("data-mode");
+    if (!next.hidden) { e.preventDefault(); next.click(); }
+    else if (m === "end") { e.preventDefault(); $("sl-surface").click(); }
+  });
 
   function shareText() {
     return [(last.n === 1 ? "Sublevel game 1" : "Sublevel random dive") + ": reached the " + last.zone + " · " + last.pts + "/" + MAX, last.sq,
