@@ -1,9 +1,9 @@
 // Sublevel: ride the elevator down by naming answers few people would.
-// Three rounds of five mixed prompts. Answer lists and tiers: sublevel-data.js (generated).
+// Endless games of five prompts drawn from a pool. Answer lists and tiers: sublevel-data.js (generated).
 (function () {
   "use strict";
 
-  var ROUNDS = window.SUBLEVEL;
+  var POOL = window.SUBLEVEL, FIRST = window.SUBLEVEL_FIRST;
   var TIERS = [
     { name: "Common", pts: 10, fl: 4, sq: "🟦", quip: "Everyone pressed this button." },
     { name: "Uncommon", pts: 25, fl: 10, sq: "🟩", quip: "A few floors below the crowd." },
@@ -17,7 +17,7 @@
     [70, "archives", "Archives"], [130, "servers", "Server Room"], [220, "vault", "Vault"],
     [320, "storage", "Deep Storage"], [420, "classified", "Classified"]
   ];
-  var PER = 5, GAMES = ROUNDS.length, MAX = GAMES * PER * 100;
+  var PER = 5, MAX = PER * 100;
   var SECONDS = 20, FH = 92, SKY = 900;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
@@ -176,7 +176,7 @@
 
   // ---------- state ----------
   // Each game is its own dive: start in the lobby, five prompts down, then surface.
-  var gi, qi, results, timer, deadline, answered, scores;
+  var gi = 0, qi, game, results, timer, deadline, answered, last;
   var form = $("sl-form"), input = $("sl-input"), say = $("sl-say");
 
   function pts(r) { return r.tier ? TIERS[r.tier - 1].pts : 0; }
@@ -201,7 +201,7 @@
 
   function hud() {
     $("sl-score").textContent = total().toLocaleString("en-US");
-    $("sl-round").textContent = "GAME " + (gi + 1) + " OF " + GAMES;
+    $("sl-round").textContent = "GAME " + (gi + 1);
     squares(results, $("sl-progress"), true);
   }
 
@@ -210,22 +210,47 @@
     mode("intro");
     $("sl-intro").hidden = false;
     var first = gi === 0;
-    $("sl-sub").textContent = first ? "THE PXR 2.0 ELEVATOR GAME" : "GAME " + (gi + 1) + " OF " + GAMES;
-    $("sl-tag").textContent = first ? "3 games · 5 prompts each · 20 seconds a prompt · rarer answers go deeper" : "Back on the surface. Five new prompts below.";
+    $("sl-sub").textContent = first ? "THE PXR 2.0 ELEVATOR GAME" : "GAME " + (gi + 1);
+    $("sl-tag").textContent = first ? "5 prompts a game · 20 seconds a prompt · rarer answers go deeper" : "Back on the surface. Five new prompts below.";
     $("sl-how").hidden = !first;
-    var best = store("sl-best");
-    $("sl-best").textContent = first && best ? "Your best: " + Number(best).toLocaleString("en-US") + " of " + MAX.toLocaleString("en-US") : "";
+    var best = store("sl-best1");
+    $("sl-best").textContent = best ? "Your best game: " + best + " of " + MAX : "";
   }
 
-  function newRun() { gi = 0; scores = []; lobby(); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  // Game 1 is the same for everyone so scores compare. After it, five random prompts, two or three
+  // of them about code, none seen on this device until the pool runs dry.
+  function draw5() {
+    var seen = (store("sl-seen") || "").split(",");
+    if (gi === 0) {
+      store("sl-seen", seen.concat(FIRST).join(","));
+      return FIRST.map(function (id) { return POOL.filter(function (q) { return q.id === id; })[0]; });
+    }
+    var nCode = Math.random() < 0.5 ? 2 : 3, picked = [];
+    [["code", nCode], ["world", PER - nCode]].forEach(function (k) {
+      var all = POOL.filter(function (q) { return q.kind === k[0]; });
+      var fresh = all.filter(function (q) { return seen.indexOf(q.id) < 0; });
+      if (fresh.length < k[1]) {
+        seen = seen.filter(function (id) { return !all.some(function (q) { return q.id === id; }); });
+        fresh = all;
+      }
+      picked = picked.concat(shuffle(fresh.slice()).slice(0, k[1]));
+    });
+    store("sl-seen", seen.concat(picked.map(function (q) { return q.id; })).filter(Boolean).join(","));
+    return shuffle(picked);
+  }
 
   function startGame() {
-    qi = 0; results = [];
+    qi = 0; results = []; game = draw5();
     if (pos > 0) ride(0, ask); else ask();
   }
 
   function ask() {
-    var q = ROUNDS[gi][qi];
+    var q = game[qi];
     answered = false;
     mode("ask");
     hud();
@@ -254,7 +279,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (answered || !input.value.trim()) return;
-    var v = judge(ROUNDS[gi][qi], input.value);
+    var v = judge(game[qi], input.value);
     if (v && v.reject) return flash(v.reject);
     if (!v) return flash("“" + input.value.trim() + "” isn't on our list. Try again.");
     finish(v, null);
@@ -274,7 +299,7 @@
     answered = true;
     clearInterval(timer);
     input.blur();
-    var q = ROUNDS[gi][qi];
+    var q = game[qi];
     var r = { tier: 0, answer: null };
     if (v) { r.tier = q.answers[v.idx][1]; r.answer = q.answers[v.idx][0]; }
     var before = floors();
@@ -330,70 +355,34 @@
 
   // One game's result at the bottom of its dive.
   function gameOver() {
-    var z = zoneOf(floors())[2];
-    scores.push({ zone: z, pts: total(), floors: floors(), sq: results.map(function (r) { return r.tier ? TIERS[r.tier - 1].sq : "⬛"; }).join("") });
+    var z = zoneOf(floors())[2], pts = total();
+    var best = Number(store("sl-best1") || 0);
+    if (pts > best) store("sl-best1", String(pts));
+    last = { n: gi + 1, zone: z, pts: pts, sq: results.map(function (r) { return r.tier ? TIERS[r.tier - 1].sq : "⬛"; }).join("") };
     endScreen("GAME " + (gi + 1) + " COMPLETE");
     $("sl-end-floor").textContent = z;
     $("sl-end-depth").textContent = floors() + " floors down";
-    $("sl-end-total").textContent = total();
-    $("sl-end-max").textContent = " / 500";
+    $("sl-end-total").textContent = pts;
+    $("sl-end-max").textContent = " / " + MAX;
     var rows = $("sl-end-sq");
     rows.textContent = "";
     var row = el("div", "sl-sqs");
     squares(results, row);
     rows.appendChild(row);
-    $("sl-end-best").textContent = "";
-    $("sl-again").hidden = true;
-    $("sl-surface").hidden = false;
+    $("sl-end-best").textContent = pts > best ? (best ? "Your best game yet." : "") : "Your best game: " + best;
   }
 
-  $("sl-surface").addEventListener("click", function () {
+  function surface() {
     mode("ride");
     $("sl-score").textContent = "0";
     $("sl-progress").textContent = "";
-    ride(0, function () {
-      gi += 1;
-      if (gi < GAMES) lobby(); else runOver();
-    });
-  });
-
-  // All three games done: one line per dive, no answers.
-  function runOver() {
-    var sum = scores.reduce(function (s, g) { return s + g.pts; }, 0);
-    var best = Number(store("sl-best") || 0);
-    if (sum > best) store("sl-best", String(sum));
-    endScreen("ALL DIVES COMPLETE");
-    $("sl-score").textContent = sum.toLocaleString("en-US");
-    $("sl-end-floor").textContent = scores.reduce(function (a, g) { return g.floors > a.floors ? g : a; }).zone;
-    $("sl-end-depth").textContent = "Your deepest dive";
-    $("sl-end-total").textContent = sum.toLocaleString("en-US");
-    $("sl-end-max").textContent = " / " + MAX.toLocaleString("en-US");
-    var rows = $("sl-end-sq");
-    rows.textContent = "";
-    scores.forEach(function (g, i) {
-      var line = el("p", "sl-game-line");
-      line.appendChild(el("span", null, "Game " + (i + 1)));
-      line.appendChild(el("b", null, g.zone));
-      line.appendChild(el("span", null, g.pts + " pts"));
-      rows.appendChild(line);
-    });
-    $("sl-end-best").textContent = sum > best ? (best ? "A new best." : "") : "Your best: " + best.toLocaleString("en-US");
-    $("sl-again").hidden = false;
-    $("sl-surface").hidden = true;
+    ride(0, lobby);
   }
+  $("sl-surface").addEventListener("click", function () { gi += 1; surface(); });
 
   function shareText() {
-    var lines = [];
-    if (stage.getAttribute("data-mode") === "end" && !$("sl-surface").hidden) {
-      var g = scores[scores.length - 1];
-      lines.push("Sublevel game " + scores.length + ": reached the " + g.zone + " · " + g.pts + "/500", g.sq);
-    } else {
-      var sum = scores.reduce(function (s, x) { return s + x.pts; }, 0);
-      lines.push("Sublevel: " + sum + "/" + MAX);
-      scores.forEach(function (x) { lines.push(x.sq + " " + x.zone); });
-    }
-    lines.push("https://projectxray414.github.io/play.html");
-    return lines.join("\n");
+    return [(last.n === 1 ? "Sublevel game 1" : "Sublevel random dive") + ": reached the " + last.zone + " · " + last.pts + "/" + MAX, last.sq,
+            "https://projectxray414.github.io/play.html"].join("\n");
   }
 
   $("sl-share").addEventListener("click", function () {
@@ -408,13 +397,11 @@
     }
   });
   $("sl-start").addEventListener("click", startGame);
-  $("sl-again").addEventListener("click", newRun);
   $("sl-quit").addEventListener("click", function () {
     clearInterval(timer);
     input.blur();
     mode("ride");
-    $("sl-score").textContent = "0";
-    ride(0, newRun);
+    surface();
   });
   window.addEventListener("resize", fit);
 
@@ -440,5 +427,5 @@
   input.addEventListener("blur", cameraSoon);
 
   fit();
-  newRun();
+  lobby();
 })();
