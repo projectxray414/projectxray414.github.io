@@ -208,6 +208,7 @@
 
   function mode(m) {
     if (m !== "intro" && m !== "end") stopDance();
+    if (m !== "intro") stopGlitch();
     stage.setAttribute("data-mode", m);
     ["sl-intro", "sl-card", "sl-result", "sl-end"].forEach(function (id) { $(id).hidden = true; });
     form.hidden = true;
@@ -519,19 +520,39 @@
   input.addEventListener("blur", cameraSoon);
 
   // ---------- sound ----------
-  // Sounds are made with Web Audio, except the title glitch, a short licensed clip. Muting is remembered.
-  var muted = store("sl-mute") === "1", lastTick = 0, glitchBytes = null, glitchBuf = null;
-  if (window.fetch) fetch("assets/audio/glitch.mp3?v=1").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
-    .then(function (b) { glitchBytes = b; decodeGlitch(); }).catch(function () {});
-  function decodeGlitch() {
-    if (!audio || !glitchBytes || glitchBuf) return;
-    var b = glitchBytes; glitchBytes = null;
-    audio.decodeAudioData(b, function (buf) { glitchBuf = buf; }, function () {});
+  // Sounds are made with Web Audio, except the title glitch: short licensed clips, fetched once sound is
+  // allowed. Each clip is [name, length in ms, when the title flickers in ms]. Muting is remembered.
+  var GLITCH = {
+    s: [
+      ["s1", 380, [10, 260]],
+      ["s2", 390, [10, 110, 250, 370]],
+      ["s3", 110, [10]],
+      ["s4", 524, [10, 190, 370]]
+    ],
+    l: [
+      ["l1", 820, [10, 190, 370, 550, 730]],
+      ["l2", 780, [10, 190, 370, 550, 740]],
+      ["l3", 1521, [0, 180, 360, 540, 730, 910, 1090, 1280, 1470]],
+      ["l4", 1849, [0, 140, 320, 500, 620, 800, 990, 1180, 1360, 1550, 1740]],
+      ["l5", 979, [10, 140, 260, 440, 640, 780, 950]],
+      ["l6", 1637, [10, 150, 260, 410, 530, 650, 760, 940, 1050, 1180, 1320, 1460, 1570]]
+    ]
+  };
+  var muted = store("sl-mute") === "1", lastTick = 0, glitchBufs = {}, glitchLoading = false;
+  function loadGlitches() {
+    if (glitchLoading || !window.fetch) return;
+    glitchLoading = true;
+    GLITCH.s.concat(GLITCH.l).forEach(function (c) {
+      fetch("assets/audio/glitch-" + c[0] + ".mp3?v=1")
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(function (b) { audio.decodeAudioData(b, function (buf) { glitchBufs[c[0]] = buf; }, function () {}); })
+        .catch(function () {});
+    });
   }
   function ac() {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === "suspended") audio.resume();
-    decodeGlitch();
+    loadGlitches();
     return audio;
   }
   function bus(vol) {
@@ -579,10 +600,11 @@
       kick(out, t + 0.4);
     },
     // Only once sound is already allowed: the first glitches before any tap stay silent.
-    glitch: function () {
-      if (muted || !audio || audio.state !== "running" || !glitchBuf) return;
-      var src = audio.createBufferSource(); src.buffer = glitchBuf;
-      src.connect(bus(0.3)); src.start();
+    glitch: function (name, delay, rate) {
+      if (muted || !audio || audio.state !== "running" || !glitchBufs[name]) return null;
+      var src = audio.createBufferSource(); src.buffer = glitchBufs[name]; src.playbackRate.value = rate;
+      src.connect(bus(0.3)); src.start(audio.currentTime + delay / 1000);
+      return src;
     },
     unlock: function () { notes("sine", [84, 88, 91, 96], 0.06, 0.25, 0.4, 0.18); },
     over: function () { notes("triangle", [67, 72, 76, 79], 0.12, 0.3, 0.5, 0.18); }
@@ -651,21 +673,47 @@
   // ---------- title glitch ----------
   var title = $("sl-title");
   title.addEventListener("animationend", function (e) { if (e.target === title) title.classList.remove("glitch"); });
-  function glitchNow() {
-    if (!reduced) {
-      // One flicker per burst in the sound clip.
-      [0, 520, 670, 940].forEach(function (ms) {
-        setTimeout(function () { title.classList.remove("glitch"); void title.offsetWidth; title.classList.add("glitch"); }, ms);
-      });
-    }
-    sfx.glitch();
+  var lastClip = {}, glitchTimers = [], glitchSrcs = [];
+  function sounding() { return !muted && audio && audio.state === "running"; }
+  // A random clip of that kind, not the last one played. Once sound is on, only clips already loaded.
+  function pickClip(kind) {
+    var list = GLITCH[kind], ready = list.filter(function (c) { return glitchBufs[c[0]]; });
+    if (sounding() && ready.length) list = ready;
+    var options = list.filter(function (c) { return c !== lastClip[kind]; });
+    var c = (options.length ? options : list)[Math.floor(Math.random() * (options.length || list.length))];
+    lastClip[kind] = c;
+    return c;
   }
-  (function glitchSoon() {
+  function flicker() { title.classList.remove("glitch"); void title.offsetWidth; title.classList.add("glitch"); }
+  function stopGlitch() {
+    if (!title) return;
+    glitchTimers.forEach(clearTimeout);
+    glitchSrcs.forEach(function (src) { try { src.stop(); } catch (e) {} });
+    glitchTimers = []; glitchSrcs = [];
+    title.classList.remove("glitch");
+  }
+  // A short glitch, a long one, or a short one and then a long one, each slightly higher or lower in pitch,
+  // with the title flickering on the clip's bursts. Returns how long it lasts in ms.
+  function glitchNow() {
+    stopGlitch();
+    var r = Math.random(), parts = r < 0.3 ? ["s"] : r < 0.65 ? ["l"] : ["s", "l"], at = 0;
+    parts.forEach(function (kind, i) {
+      var c = pickClip(kind), rate = 0.92 + Math.random() * 0.16;
+      if (i) at += 250 + Math.random() * 350;
+      var src = sfx.glitch(c[0], at, rate);
+      if (src) glitchSrcs.push(src);
+      if (!reduced) c[2].forEach(function (ms) { glitchTimers.push(setTimeout(flicker, at + ms / rate)); });
+      at += c[1] / rate;
+    });
+    return at;
+  }
+  (function glitchSoon(after) {
     setTimeout(function () {
-      if (!reduced && !document.hidden && stage.getAttribute("data-mode") === "intro") glitchNow();
-      glitchSoon();
-    }, 4000 + Math.random() * 6000);
-  })();
+      var len = 0;
+      if (!reduced && !document.hidden && stage.getAttribute("data-mode") === "intro") len = glitchNow();
+      glitchSoon(len);
+    }, after + 4000 + Math.random() * 6000);
+  })(0);
   // Browsers allow sound only after a tap or key press, so the first one anywhere turns it on.
   function unlockAudio() { if (!muted) try { ac(); } catch (e) {} }
   document.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
@@ -674,7 +722,8 @@
   title.addEventListener("click", function () {
     var tries = 0;
     (function go() {
-      if (!muted && (!glitchBuf || !audio || audio.state !== "running") && tries++ < 8) return setTimeout(go, 60);
+      var loaded = function (k) { return GLITCH[k].some(function (c) { return glitchBufs[c[0]]; }); };
+      if (!muted && !(sounding() && loaded("s") && loaded("l")) && tries++ < 12) return setTimeout(go, 60);
       glitchNow();
     })();
   });
@@ -747,6 +796,13 @@
     count("sublevel-dance");
   }
   $("sl-car").addEventListener("click", dance);
+
+  // Some browsers allow sound before the first tap, such as Chrome after a click on another page of this site
+  // or a booth laptop with sound allowed for the site. Use it there; everywhere else the first tap turns it on.
+  if (!muted) try {
+    var early = new (window.AudioContext || window.webkitAudioContext)();
+    if (early.state === "running") { audio = early; loadGlitches(); } else early.close();
+  } catch (e) {}
 
   fit();
   lobby();
