@@ -564,18 +564,28 @@ main:focus { outline: none; }
   border: 2px solid var(--ink); color: var(--ink); background: rgba(0, 0, 0, 0.55);
   font-size: 0.75rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.14em; text-transform: uppercase; }
 .sl-zsign:empty { display: none; }
-.z-parking { --bg: #3a3d42; --slab: #2a2c30; --ink: #ffd76a; --art: url("assets/img/sublevel/parking.svg"); }
+.z-parking { --bg: #3a3d42; --slab: #2a2c30; --ink: #ffd76a; --art: url("assets/img/sublevel/parking-0.svg"); }
+.z-parking.v1 { --art: url("assets/img/sublevel/parking-1.svg"); }
+.z-parking.v2 { --art: url("assets/img/sublevel/parking-2.svg"); }
+.z-parking.v3 { --art: url("assets/img/sublevel/parking-3.svg"); }
 .z-mail { --bg: #3d5878; --slab: #24364d; --ink: #d6e6ff; --art: url("assets/img/sublevel/mail.svg"); }
 .z-records { --bg: #2e4a3b; --slab: #1b2e24; --ink: #a8f0c4; --art: url("assets/img/sublevel/records.svg"); }
 .z-archives { --bg: #5a4228; --slab: #2f2114; --ink: #ffcf8a; --art: url("assets/img/sublevel/archives.svg"); }
-.z-servers { --bg: #0b1a33; --slab: #050c1a; --ink: #63d3f2; --art: url("assets/img/sublevel/servers.svg"); }
+.z-servers { --bg: #0b1a33; --slab: #050c1a; --ink: #63d3f2; --art: url("assets/img/sublevel/servers-0.svg"); }
+.z-servers.v1 { --art: url("assets/img/sublevel/servers-1.svg"); }
+.z-servers.v2 { --art: url("assets/img/sublevel/servers-2.svg"); }
+.z-servers.v3 { --art: url("assets/img/sublevel/servers-3.svg"); }
 .z-vault { --bg: #6b7686; --slab: #2b313b; --ink: #e3ecf7; --art: url("assets/img/sublevel/vault.svg"); }
 .z-storage { --bg: #232b3a; --slab: #141a24; --ink: #c4d6ec; --art: url("assets/img/sublevel/storage.svg"); }
-.z-classified { --bg: #1a0a0e; --slab: #1a0a0e; --ink: #ff5a4a; --art: url("assets/img/sublevel/classified.svg"); }
+.z-classified { --bg: #1a0a0e; --slab: #1a0a0e; --ink: #ff5a4a; --art: url("assets/img/sublevel/classified-0.svg"); }
+.z-classified.v1 { --art: url("assets/img/sublevel/classified-1.svg"); }
+.z-classified.v2 { --art: url("assets/img/sublevel/classified-2.svg"); }
+.z-classified.v3 { --art: url("assets/img/sublevel/classified-3.svg"); }
+/* Moving scenes come in four versions (v0 to v3, set per floor by sublevel.js) so floors don't blink in step. */
 @media (prefers-reduced-motion: reduce) {
-  .z-parking { --art: url("assets/img/sublevel/parking-still.svg"); }
-  .z-servers { --art: url("assets/img/sublevel/servers-still.svg"); }
-  .z-classified { --art: url("assets/img/sublevel/classified-still.svg"); }
+  .z-parking.sl-fl { --art: url("assets/img/sublevel/parking-still.svg"); }
+  .z-servers.sl-fl { --art: url("assets/img/sublevel/servers-still.svg"); }
+  .z-classified.sl-fl { --art: url("assets/img/sublevel/classified-still.svg"); }
 }
 .z-classified::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
   background: repeating-linear-gradient(45deg, #f5c542 0 10px, #111 10px 20px); }

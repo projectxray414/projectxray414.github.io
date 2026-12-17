@@ -140,7 +140,7 @@
       if (fl._f !== f) {
         fl._f = f;
         var z = zoneOf(f);
-        fl.className = "sl-fl z-" + z[1];
+        fl.className = "sl-fl z-" + z[1] + " v" + (f * 3) % 4;
         fl.style.setProperty("--sx", (f * 67) % 160 + "px");
         fl.lastChild.textContent = isZoneStart(f) ? z[2] : "";
       }
