@@ -110,9 +110,9 @@
   function fit() {
     var b = document.body;
     if (vv) {
-      b.style.setProperty("--vvh", vv.height + "px");
-      b.style.setProperty("--vvt", vv.offsetTop + "px");
-      b.classList.toggle("kb", vv.height < window.innerHeight * 0.75 && document.activeElement === input);
+      // The keyboard covers the page instead of resizing it, so only the answer bar moves.
+      var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      b.style.setProperty("--kb", (kb > 80 ? kb : 0) + "px");
     }
     stage.classList.toggle("short", stage.clientHeight < 560);
     ensurePool();

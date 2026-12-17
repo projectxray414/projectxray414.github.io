@@ -717,16 +717,16 @@ main:focus { outline: none; }
   .sl-plate { top: calc(var(--car-bottom) - 168px); }
 }
 
-/* The Play page is one screen: it follows the visible viewport (--vvh, --vvt set by sublevel.js),
-   so the answer bar sits on the keyboard when it is open and nothing scrolls. */
-body.play { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh); overflow: hidden;
+/* The Play page is one screen that never scrolls. The keyboard covers it rather than resizing it,
+   and only the answer bar lifts by the keyboard height (--kb, set by sublevel.js). */
+body.play { position: fixed; left: 0; right: 0; top: 0; height: 100%; overflow: hidden;
   display: flex; flex-direction: column; overscroll-behavior: none; }
 body.play .topbar { position: relative; flex: none; }
 body.play main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 body.play .sl-stage { flex: 1; min-height: 0; }
-body.play.kb .topbar { display: none; }
+body.play .sl-bottom { transform: translateY(calc(-1 * var(--kb, 0px))); transition: transform 0.18s ease-out; }
 .sl-src { color: #8fa3bf; font-size: 0.8125rem; }
-/* Short screens, and phones with the keyboard open */
+/* Short screens */
 .sl-stage.short .sl-car { width: 62px; height: 82px; top: calc(var(--car-bottom) - 82px); }
 .sl-stage.short .sl-guy { width: 40px; height: 60px; }
 .sl-stage.short .sl-card { top: 64px; padding: 0.6rem 0.8rem; }
