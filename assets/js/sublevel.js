@@ -98,7 +98,6 @@
   // so a 1,500-floor ride costs the same as a 5-floor one.
   var stage = $("sl-stage"), skyTop = $("sl-top"), shaft = $("sl-shaftcol"), pool = [];
   var pos = 0, anim = 0;
-  var PROPS = ["a", "b", "c", "b", "a", "c"];
 
   function carBottom() {
     var h = stage.clientHeight;
@@ -115,7 +114,6 @@
     var need = Math.ceil(stage.clientHeight / FH) + 3;
     while (pool.length < need) {
       var fl = el("div", "sl-fl");
-      fl.appendChild(el("span", "sl-prop"));
       fl.appendChild(el("span", "sl-zsign"));
       $("sl-floors").appendChild(fl);
       pool.push(fl);
@@ -142,8 +140,8 @@
       if (fl._f !== f) {
         fl._f = f;
         var z = zoneOf(f);
-        fl.className = "sl-fl z-" + z[1] + (f % 2 ? " odd" : "");
-        fl.firstChild.className = "sl-prop p-" + PROPS[(f * 5 + (f >> 2)) % PROPS.length] + (f % 3 ? " right" : "");
+        fl.className = "sl-fl z-" + z[1];
+        fl.style.setProperty("--sx", (f * 67) % 160 + "px");
         fl.lastChild.textContent = isZoneStart(f) ? z[2] : "";
       }
     }

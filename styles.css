@@ -550,45 +550,30 @@ main:focus { outline: none; }
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0 5px, transparent 5px 20px, #42557a 20px 23px, transparent 23px calc(100% - 23px), #42557a calc(100% - 23px) calc(100% - 20px), transparent calc(100% - 20px) calc(100% - 5px), rgba(0, 0, 0, 0.5) calc(100% - 5px)),
     repeating-linear-gradient(transparent 0 86px, rgba(0, 0, 0, 0.55) 86px 92px),
-    rgba(0, 0, 0, 0.45);
+    #0a0f1a;
   background-position: 0 0, 0 var(--beam, 0px), 0 0; }
 
-/* Floors: each zone has its own colors and wall pattern. */
-.sl-fl { position: absolute; left: 0; right: 0; top: 0; height: 92px; background: var(--bg);
-  box-shadow: inset 0 -6px 0 var(--slab), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-.sl-fl.odd { filter: brightness(0.93); }
-.sl-fl::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 6px; background: var(--pat, none); opacity: var(--pat-o, 0.6); }
-.sl-zsign { position: absolute; left: 12px; top: 12px; z-index: 1; padding: 3px 8px; border: 2px solid var(--ink); color: var(--ink);
-  font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; background: rgba(0, 0, 0, 0.35); }
+/* Floors: a wall in the zone's color, its wall scene (assets/img/sublevel/<zone>.svg, from
+   ~/pxr-notes/sublevel/art.py) repeated along it, and a slab. --sx staggers the scene per floor. */
+.sl-fl { position: absolute; left: 0; right: 0; top: 0; height: 92px;
+  background: linear-gradient(rgba(0, 0, 0, 0.3), transparent 18%, transparent 75%, rgba(0, 0, 0, 0.2)), var(--bg);
+  box-shadow: inset 0 -8px 0 var(--slab), inset 0 -10px 0 rgba(255, 255, 255, 0.1); }
+.sl-fl::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 8px;
+  background: var(--art) var(--sx, 0px) 100% / 160px 84px repeat-x; }
+.sl-zsign { position: absolute; left: 10px; top: 10px; z-index: 1; max-width: calc(50% - 88px); padding: 3px 7px;
+  border: 2px solid var(--ink); color: var(--ink); background: rgba(0, 0, 0, 0.55);
+  font-size: 0.75rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.14em; text-transform: uppercase; }
 .sl-zsign:empty { display: none; }
-.sl-prop { position: absolute; bottom: 6px; left: 12%; }
-.sl-prop.right { left: auto; right: 10%; }
-.p-a { width: 34px; height: 54px; background: var(--prop); border: 2px solid rgba(0, 0, 0, 0.3); border-bottom: 0; }
-.p-b { bottom: 56px; width: 24%; height: 6px; background: var(--prop); border-radius: 3px; }
-.p-c { bottom: 72px; width: 18px; height: 6px; background: var(--lamp); border-radius: 0 0 6px 6px; box-shadow: 0 6px 22px 8px color-mix(in srgb, var(--lamp) 25%, transparent); }
-.z-parking { --bg: #3a3d42; --slab: #c9a227; --ink: #ffd76a; --prop: #5a6372; --lamp: #fff1c4;
-  --pat: repeating-linear-gradient(90deg, transparent 0 120px, rgba(255, 255, 255, 0.07) 120px 140px); --pat-o: 1; }
-.z-mail { --bg: #3d5878; --slab: #24364d; --ink: #d6e6ff; --prop: #5b7698; --lamp: #fff1c4;
-  --pat: linear-gradient(rgba(0, 0, 0, 0.3) 2px, transparent 2px) 0 4px / 26px 20px, linear-gradient(90deg, rgba(0, 0, 0, 0.3) 2px, transparent 2px) 0 0 / 26px 20px; --pat-o: 0.5; }
-.z-records { --bg: #2e4a3b; --slab: #1b2e24; --ink: #a8f0c4; --prop: #4b6b58; --lamp: #e0ffe9;
-  --pat: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 44px), repeating-linear-gradient(transparent 0 26px, rgba(0, 0, 0, 0.22) 26px 28px); --pat-o: 0.8; }
-.z-archives { --bg: #5a4228; --slab: #2f2114; --ink: #ffcf8a; --prop: #7a5a36; --lamp: #ffc870;
-  --pat: repeating-linear-gradient(transparent 0 24px, rgba(0, 0, 0, 0.4) 24px 29px), repeating-linear-gradient(90deg, rgba(255, 220, 160, 0.12) 0 18px, transparent 18px 22px, rgba(255, 220, 160, 0.06) 22px 34px, transparent 34px 40px); --pat-o: 0.9; }
-.z-servers { --bg: #0b1a33; --slab: #050c1a; --ink: #63d3f2; --prop: #15294a; --lamp: #63d3f2;
-  --pat: radial-gradient(circle, #63d3f2 1.4px, transparent 2px) 0 0 / 18px 14px, radial-gradient(circle, #4fcf7f 1.4px, transparent 2px) 9px 7px / 18px 14px; --pat-o: 0.55; }
-.z-vault { --bg: #6b7686; --slab: #2b313b; --ink: #e3ecf7; --prop: #66707f; --lamp: #dfe8f5;
-  --pat: radial-gradient(circle, rgba(255, 255, 255, 0.3) 2px, transparent 2.5px) 0 0 / 30px 30px, linear-gradient(90deg, transparent 49%, rgba(0, 0, 0, 0.2) 49% 51%, transparent 51%) 0 0 / 120px 100%; --pat-o: 1; }
-.z-storage { --bg: #232b3a; --slab: #141a24; --ink: #c4d6ec; --prop: #6b5236; --lamp: #b7c6dc;
-  --pat: linear-gradient(#5b4630, #5b4630) 8% 100% / 70px 34px no-repeat, linear-gradient(#4a3826, #4a3826) 80% 100% / 56px 48px no-repeat, linear-gradient(#5b4630, #5b4630) 92% 100% / 40px 26px no-repeat; --pat-o: 0.8; }
-.z-classified { --bg: #1a0a0e; --slab: #f5c542; --ink: #ff5a4a; --prop: #3a1418; --lamp: #ff5a4a;
-  --pat: radial-gradient(ellipse at 50% 100%, rgba(255, 60, 60, 0.25), transparent 70%); --pat-o: 1; }
-.z-classified { box-shadow: inset 0 -6px 0 transparent; }
-.z-classified::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+.z-parking { --bg: #3a3d42; --slab: #2a2c30; --ink: #ffd76a; --art: url("assets/img/sublevel/parking.svg"); }
+.z-mail { --bg: #3d5878; --slab: #24364d; --ink: #d6e6ff; --art: url("assets/img/sublevel/mail.svg"); }
+.z-records { --bg: #2e4a3b; --slab: #1b2e24; --ink: #a8f0c4; --art: url("assets/img/sublevel/records.svg"); }
+.z-archives { --bg: #5a4228; --slab: #2f2114; --ink: #ffcf8a; --art: url("assets/img/sublevel/archives.svg"); }
+.z-servers { --bg: #0b1a33; --slab: #050c1a; --ink: #63d3f2; --art: url("assets/img/sublevel/servers.svg"); }
+.z-vault { --bg: #6b7686; --slab: #2b313b; --ink: #e3ecf7; --art: url("assets/img/sublevel/vault.svg"); }
+.z-storage { --bg: #232b3a; --slab: #141a24; --ink: #c4d6ec; --art: url("assets/img/sublevel/storage.svg"); }
+.z-classified { --bg: #1a0a0e; --slab: #1a0a0e; --ink: #ff5a4a; --art: url("assets/img/sublevel/classified.svg"); }
+.z-classified::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
   background: repeating-linear-gradient(45deg, #f5c542 0 10px, #111 10px 20px); }
-@media (prefers-reduced-motion: no-preference) {
-  .z-servers::before { animation: blink 1.6s steps(2) infinite; }
-  @keyframes blink { 50% { opacity: 0.25; } }
-}
 
 .sl-car {
   position: absolute; left: 50%; top: calc(var(--car-bottom) - 104px); width: 80px; height: 104px; transform: translateX(-50%); z-index: 2;
