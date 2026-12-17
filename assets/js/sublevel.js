@@ -256,8 +256,9 @@
       store("sl-seen", seen.concat(FIRST).join(","));
       return FIRST.map(function (id) { return POOL.filter(function (q) { return q.id === id; })[0]; });
     }
-    var nCode = Math.random() < 0.5 ? 2 : 3, picked = [], hard = 0;
-    [["code", nCode], ["world", PER - nCode]].forEach(function (k) {
+    // About two games in five get one prompt about the PXR 2.0 app itself.
+    var nApp = Math.random() < 0.4 ? 1 : 0, nCode = nApp || Math.random() < 0.5 ? 2 : 3, picked = [], hard = 0;
+    [["app", nApp], ["code", nCode], ["world", PER - nCode - nApp]].forEach(function (k) {
       var all = POOL.filter(function (q) { return q.kind === k[0]; });
       var fresh = shuffle(all.filter(function (q) { return seen.indexOf(q.id) < 0; }));
       // Repeats, when needed, are the prompts seen longest ago.
@@ -282,7 +283,13 @@
     return shuffle(picked);
   }
 
+  // Anonymous GoatCounter events: how many games start and finish (no answers or scores sent).
+  function count(path) {
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, event: true });
+  }
+
   function startGame() {
+    count(gi === 0 ? "sublevel-start-first" : "sublevel-start");
     qi = 0; results = []; game = draw5();
     var from = carBottom();
     mode("ride");
@@ -392,6 +399,7 @@
   }
 
   function endScreen(title) {
+    count("sublevel-finish");
     mode("end");
     $("sl-end").hidden = false;
     $("sl-end-h").textContent = title;
