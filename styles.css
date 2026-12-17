@@ -529,7 +529,7 @@ main:focus { outline: none; }
 .sl-floors { position: absolute; inset: 0; }
 .sl-sky { position: absolute; left: 0; right: 0; top: 0; height: 900px;
   background: linear-gradient(#050b1f 0%, #0d1f45 45%, #1f4f80 78%, #3f7fb0 100%); }
-.sl-moon { position: absolute; right: 14%; top: 480px; width: 46px; height: 46px; border-radius: 50%;
+.sl-moon { position: absolute; right: 7%; top: 706px; width: 30px; height: 30px; border-radius: 50%;
   background: #f4f7fb; box-shadow: 0 0 40px 10px rgba(244, 247, 251, 0.25); }
 .sl-city { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; opacity: 0.85;
   background:
@@ -638,22 +638,26 @@ main:focus { outline: none; }
 .sl-intro h1 { font-family: var(--mono); font-size: clamp(2.5rem, 13vw, 4.5rem); letter-spacing: 0.12em; color: #fff;
   text-shadow: 3px 0 #a86bf2, -3px 0 #63d3f2, 0 0 30px rgba(99, 211, 242, 0.4); }
 .sl-sub { margin: 0.75rem 0 0; color: #63d3f2; letter-spacing: 0.35em; font-size: 0.8125rem; }
-.sl-tag { margin: 0.5rem auto 1.25rem; color: #c4d6ec; font-size: 0.8125rem; max-width: none; }
+.sl-tag { margin: 0.5rem auto 1.25rem; color: #c4d6ec; font-size: 0.8125rem; max-width: none; text-wrap: balance; }
+.sl-tag b { color: #ffd76a; font-size: 1rem; }
+.sl-best { margin: 0.75rem auto 0; color: #c4d6ec; font-size: 0.8125rem; }
 .sl-go { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 1.5rem;
   background: #0a1630; color: #fff; border: 3px solid #63d3f2; font: 700 1.0625rem var(--mono); letter-spacing: 0.18em; cursor: pointer;
   box-shadow: 0 0 18px rgba(99, 211, 242, 0.45), inset 0 0 12px rgba(99, 211, 242, 0.2); }
 .sl-go:hover { background: #12264d; }
 .sl-go.small { min-height: 48px; font-size: 0.9375rem; padding: 0 1.1rem; }
 .sl-go.ghost { border-color: #42557a; box-shadow: none; }
-.sl-how { margin: 1rem auto 0; max-width: 420px; text-align: left; background: rgba(3, 8, 20, 0.95); border: 1px solid #2a4168; padding: 0 0.9rem; font-size: 0.875rem; }
-.sl-how summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: #63d3f2; letter-spacing: 0.1em; }
+/* How to play: a small link under the button that opens into a narrow panel. */
+.sl-how { width: fit-content; margin: 0.5rem auto 0; text-align: left; font-size: 0.875rem; }
+.sl-how summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 0.75rem;
+  color: #63d3f2; letter-spacing: 0.1em; text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 1px 4px #000; }
+.sl-how summary::-webkit-details-marker { display: none; }
+.sl-how[open] { width: min(340px, 100%); background: rgba(3, 8, 20, 0.95); border: 1px solid #2a4168; padding: 0 0.9rem 0.2rem; }
+.sl-how[open] summary { text-decoration: none; }
 .sl-how p { font-family: var(--font); }
 .sl-tiers { list-style: none; margin: 0 0 0.6rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font-weight: 700; }
 .sl-opt { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; }
 .sl-opt input { width: 20px; height: 20px; accent-color: #63d3f2; }
-.sl-best { display: table; margin: 0.9rem auto 0; padding: 0.3rem 0.8rem; color: #fff; font-size: 0.8125rem;
-  background: rgba(3, 8, 20, 0.85); border: 1px solid #2a4168; }
-.sl-best:empty { display: none; }
 
 .sl-card { top: 84px; padding: 1rem 1.1rem 0.8rem; background: rgba(3, 8, 20, 0.88); border: 1px solid #2a4168; text-align: left;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }

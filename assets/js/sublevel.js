@@ -99,9 +99,26 @@
   var stage = $("sl-stage"), skyTop = $("sl-top"), shaft = $("sl-shaftcol"), pool = [];
   var pos = 0, anim = 0;
 
+  // On the start screen the building sits just below the menu; in play the car rides at about two thirds.
+  var cbOverride = null;
   function carBottom() {
-    var h = stage.clientHeight;
-    return Math.round(h * (h < 560 ? 0.66 : 0.64));
+    var h = stage.clientHeight, normal = Math.round(h * (h < 560 ? 0.66 : 0.64));
+    if (stage.getAttribute("data-mode") !== "intro") return normal;
+    var menuEnd = $("sl-start").getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 56;
+    return Math.round(Math.min(h - 24, Math.max(normal, menuEnd + 175)));  // the lobby and pulley stand 160px tall
+  }
+
+  // Slide the building between its start-screen and in-play heights.
+  function settle(from, done) {
+    var to = carBottom();
+    if (reduced || Math.abs(to - from) < 2) { cbOverride = null; draw(); return done && done(); }
+    var t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 550), e = 1 - Math.pow(1 - k, 3);
+      cbOverride = from + (to - from) * e;
+      draw();
+      if (k < 1) requestAnimationFrame(step); else { cbOverride = null; draw(); if (done) done(); }
+    })(t0);
   }
 
   function fit() {
@@ -121,7 +138,7 @@
   }
 
   function draw() {
-    var cb = carBottom(), H = stage.clientHeight;
+    var cb = cbOverride != null ? Math.round(cbOverride) : carBottom(), H = stage.clientHeight;
     stage.style.setProperty("--car-bottom", cb + "px");
     stage.style.setProperty("--depth", Math.round(pos * FH) + "px");
     var ground = cb - pos * FH;
@@ -176,7 +193,7 @@
 
   // ---------- state ----------
   // Each game is its own dive: start in the lobby, five prompts down, then surface.
-  var gi = 0, qi, game, results, timer, deadline, answered, last;
+  var gi = 0, qi, game, results, timer, deadline, answered, last, booted = false;
   var form = $("sl-form"), input = $("sl-input"), say = $("sl-say"), sayTimer;
 
   function pts(r) { return r.tier ? TIERS[r.tier - 1].pts : 0; }
@@ -207,14 +224,23 @@
 
   // The lobby screen, before the first game and between games.
   function lobby() {
+    var from = booted ? carBottom() : null;
     mode("intro");
     $("sl-intro").hidden = false;
-    var first = gi === 0;
-    $("sl-sub").textContent = first ? "THE PXR 2.0 ELEVATOR GAME" : "GAME " + (gi + 1);
-    $("sl-tag").textContent = first ? "5 prompts a game · 20 seconds a prompt · rarer answers go deeper" : "Back on the surface. Five new prompts below.";
+    var first = gi === 0, best = store("sl-best1"), tag = $("sl-tag");
+    $("sl-sub").textContent = first ? "THE PXR 2.0 ELEVATOR GAME" : "GAME " + (gi + 1) + " · BACK ON TOP";
+    tag.textContent = "";
+    if (best) {
+      tag.appendChild(document.createTextNode("Your best game: "));
+      tag.appendChild(el("b", null, best));
+      tag.appendChild(document.createTextNode(" of " + MAX));
+    } else {
+      tag.textContent = "5 prompts · 20 seconds each · rarer answers go deeper";
+    }
     $("sl-how").hidden = !first;
-    var best = store("sl-best1");
-    $("sl-best").textContent = best ? "Your best game: " + best + " of " + MAX : "";
+    $("sl-how").open = false;
+    $("sl-intro").scrollTop = 0;
+    if (from == null) { booted = true; draw(); } else settle(from);
   }
 
   function shuffle(a) {
@@ -258,7 +284,9 @@
 
   function startGame() {
     qi = 0; results = []; game = draw5();
-    if (pos > 0) ride(0, ask); else ask();
+    var from = carBottom();
+    mode("ride");
+    settle(from, function () { if (pos > 0) ride(0, ask); else ask(); });
   }
 
   function ask() {
