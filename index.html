@@ -25,7 +25,7 @@
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" as="image" href="assets/web/dashboard-1000.webp" imagesrcset="assets/web/dashboard-1000.webp 1000w, assets/web/dashboard-2000.webp 2000w" imagesizes="(min-width: 1140px) 1100px, calc(100vw - 40px)" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css?v=45">
+  <link rel="stylesheet" href="styles.css?v=46">
   <script data-goatcounter="https://pxr414.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -53,12 +53,15 @@
 
   <main id="main" tabindex="-1">
     <figure class="shot wrap">
-      <picture>
-        <source type="image/webp" srcset="assets/web/dashboard-1000.webp 1000w, assets/web/dashboard-2000.webp 2000w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
-        <img src="assets/web/dashboard-2000.png" width="2000" height="1125" fetchpriority="high"
-             alt="The PXR 2.0 dashboard in dark mode. A progress bar reads 2 of 7 reviewed, with counts of 5 Intervene, 1 Monitor, 0 No Impact and 1 Favorable. Below, a table lists seven European Commission proposals from December 2026 with their flag, CELEX number, title, rating from minus 8 to plus 4, topic tags, legislative stage and review status.">
-      </picture>
-      <figcaption>The reviewer dashboard, shown with sample data.</figcaption>
+      <a class="video" id="demo" href="https://youtu.be/F_clEx5PwC8" data-yt="F_clEx5PwC8" aria-label="Play the Project X-Ray 2.0 demo video, 2 minutes 13 seconds">
+        <picture>
+          <source type="image/webp" srcset="assets/web/dashboard-1000.webp 1000w, assets/web/dashboard-2000.webp 2000w" sizes="(min-width: 1140px) 1100px, calc(100vw - 40px)">
+          <img src="assets/web/dashboard-2000.png" width="2000" height="1125" fetchpriority="high"
+               alt="">
+        </picture>
+        <span class="play"><span class="play-btn" aria-hidden="true"></span><span class="play-text">Watch the demo<small>2:13 · plays from YouTube</small></span></span>
+      </a>
+      <figcaption>A walkthrough of PXR 2.0, from new EU proposals to the weekly email.</figcaption>
     </figure>
 
     <section id="about" class="wrap narrow" aria-labelledby="about-h">
@@ -173,5 +176,24 @@
       <p class="muted">Visits are counted with <a href="https://www.goatcounter.com/">GoatCounter</a>, without cookies or personal data.</p>
     </div>
   </footer>
+  <script>
+    // Loads the YouTube player only when asked, so the page stays fast and cookie-free until then.
+    document.getElementById("demo").addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + this.dataset.yt + "?autoplay=1&rel=0&playsinline=1";
+      f.title = "Project X-Ray 2.0 demo";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      var box = document.createElement("div");
+      box.className = "video-frame";
+      box.appendChild(f);
+      this.replaceWith(box);
+      f.focus();
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "demo-play", event: true });
+    });
+  </script>
 </body>
 </html>

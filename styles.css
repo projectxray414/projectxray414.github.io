@@ -146,6 +146,33 @@ h1 { font-size: clamp(2.5rem, 10vw, 5.5rem); font-weight: 800; line-height: 1; l
 .shot img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
 .shot figcaption { font-size: 0.875rem; margin-top: 0.75rem; }
 
+/* Demo video: the dashboard screenshot as a play button, swapped for the YouTube player on click. */
+.video, .video-frame { position: relative; display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.video { color: #fff; text-decoration: none; }
+.video:hover { color: #fff; }
+.video img { border: 0; border-radius: 0; }
+.video::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(3, 11, 31, 0.82), rgba(3, 11, 31, 0.4) 70%), rgba(3, 11, 31, 0.15);
+}
+.video:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.play { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(0.75rem, 2vw, 1.25rem); }
+.play-btn {
+  position: relative; flex: none; width: clamp(52px, 8vw, 80px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 8px rgba(99, 211, 242, 0.18), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.play-btn::before { content: ""; position: absolute; inset: 31% 27% 31% 38%; background: var(--bg); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.play-text { font-weight: 700; font-size: clamp(1.0625rem, 2.6vw, 1.625rem); line-height: 1.2; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+.play-text small { display: block; margin-top: 0.2rem; font-weight: 400; font-size: 0.6em; color: var(--text); letter-spacing: 0.02em; }
+.video-frame { aspect-ratio: 16 / 9; }
+.video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .video img { transition: transform 0.5s ease, filter 0.5s ease; }
+  .play-btn { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .video:hover img { transform: scale(1.015); filter: brightness(0.92); }
+  .video:hover .play-btn, .video:focus-visible .play-btn { transform: scale(1.07); box-shadow: 0 0 0 12px rgba(99, 211, 242, 0.24), 0 10px 30px rgba(0, 0, 0, 0.5); }
+}
+
 /* How it works */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .steps li { display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
