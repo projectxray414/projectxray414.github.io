@@ -16,7 +16,7 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <link rel="stylesheet" href="../styles.css?v=41">
+  <link rel="stylesheet" href="../styles.css?v=43">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -36,23 +36,26 @@
     <div class="wrap person">
       <img src="../assets/web/natalia.webp" width="400" height="400" alt="Portrait of Natalia Granillo">
       <div>
-        <p class="eyebrow"><a href="../team.html">Team</a></p>
+        <p class="eyebrow"><a href="../team.html">← Team</a></p>
         <h1>Natalia Granillo</h1>
         <p class="focus">Back-End, Testing &amp; QA</p>
-        <ul class="links"><li><a href="https://www.linkedin.com/in/natalia-granillo/">LinkedIn<span class="sr"> for Natalia Granillo</span></a></li><li><a href="https://github.com/n-granillo">GitHub<span class="sr"> for Natalia Granillo</span></a></li><li><a href="mailto:ngranillo@ucmerced.edu">Email<span class="sr"> for Natalia Granillo</span></a></li></ul>
+        <ul class="links"><li><a href="https://www.linkedin.com/in/natalia-granillo/"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.15C0 .52.52 0 1.17 0h13.66C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.17 1.15H1.17C.52 16 0 15.48 0 14.85zm4.94 12.24V6.17H2.54v7.22zM3.74 5.18c.84 0 1.36-.55 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.33 1.25zm4.9 8.21V9.36c0-.22.02-.43.08-.59.18-.43.57-.88 1.23-.88.87 0 1.21.66 1.21 1.63v3.87h2.4V9.25c0-2.22-1.19-3.25-2.77-3.25-1.27 0-1.84.7-2.16 1.19v.02h-.02l.02-.02V6.17h-2.4c.03.68 0 7.22 0 7.22z"/></svg><span>LinkedIn</span><span class="sr"> for Natalia Granillo</span></a></li><li><a href="https://github.com/n-granillo"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>GitHub</span><span class="sr"> for Natalia Granillo</span></a></li><li><a href="mailto:ngranillo@ucmerced.edu"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></svg><span>Email</span><span class="sr"> for Natalia Granillo</span></a></li></ul>
       </div>
     </div>
 
-    <section class="wrap narrow-left" aria-labelledby="bio-h">
+    <div class="wrap person-body">
+    <section aria-labelledby="bio-h">
       <h2 id="bio-h">About</h2>
       <p>Natalia Granillo is a computer science and engineering student at the University of California, Merced, whose work centers on back-end development and software testing.</p>
     </section>
 
-    <section class="wrap narrow-left" aria-labelledby="work-h">
+    <section class="work-card" aria-labelledby="work-h">
       <h2 id="work-h">On PXR 2.0</h2>
       <ul class="work"><li>Owned the start of the pipeline: retrieving proposals from EUR-Lex and parsing them into citable paragraphs.</li><li>Built the early backend that the app reads proposals and dossiers from.</li><li>Owned email delivery: distribution lists, one-click sending through Microsoft Graph and recovery from partly sent emails, plus the decision record that chose the production sender.</li><li>Built the backend for policy priorities and tags.</li><li>Wrote the handover documentation: the SOP, user guide and troubleshooting guide.</li><li>Was one of the team's most active code reviewers.</li></ul>
-      <p class="pager"><a href="draven.html">← Draven Grondona</a><a href="shane.html">Shane Cowell →</a></p>
     </section>
+    </div>
+
+    <nav class="wrap pager" aria-label="Teammates"><a class="pcard pc-prev" href="draven.html"><img src="../assets/web/draven.webp" width="48" height="48" alt=""><span><small>Previous</small>Draven Grondona</span></a><a class="pcard pc-next" href="shane.html"><img src="../assets/web/shane.webp" width="48" height="48" alt=""><span><small>Next</small>Shane Cowell</span></a></nav>
 
   </main>
 
