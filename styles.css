@@ -328,6 +328,18 @@ footer p { margin: 0.25rem 0; }
 }
 .bands li { border-top: 2px solid var(--line); padding-top: 0.3rem; text-align: center; }
 .table-view { margin-top: 1rem; }
+/* Stacked weekly bars, one color per workflow: a 2px gap between segments, the top one rounded. */
+.legend { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.875rem; color: var(--text); }
+.legend li, .trow { display: flex; align-items: center; gap: 0.45rem; }
+.legend i, .trow i { width: 11px; height: 11px; border-radius: 3px; background: var(--c); flex: none; }
+.stacked .bar { display: flex; flex-direction: column-reverse; overflow: hidden; background: none; }
+.stacked .col:hover .bar, .stacked .col:focus-within .bar { background: none; filter: brightness(1.18); }
+.seg { flex: 0 0 var(--p); min-height: 1px; background: var(--c); }
+.seg + .seg { border-top: 2px solid var(--bg); }
+.trow { justify-content: flex-start; margin-top: 0.15rem; }
+.trow b { margin-left: auto; padding-left: 0.8rem; font-variant-numeric: tabular-nums; }
+.stacked .tip { min-width: 170px; }
+.table-scroll { overflow-x: auto; }
 .table-view summary { cursor: pointer; color: var(--accent); display: inline-block; padding: 0.3rem 0; }
 
 .lines { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
