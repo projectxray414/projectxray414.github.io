@@ -519,11 +519,19 @@
   input.addEventListener("blur", cameraSoon);
 
   // ---------- sound ----------
-  // Every sound is made with Web Audio, so there are no files to load. Muting is remembered.
-  var muted = store("sl-mute") === "1", lastTick = 0;
+  // Sounds are made with Web Audio, except the title glitch, a short licensed clip. Muting is remembered.
+  var muted = store("sl-mute") === "1", lastTick = 0, glitchBytes = null, glitchBuf = null;
+  if (window.fetch) fetch("assets/audio/glitch.mp3?v=1").then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+    .then(function (b) { glitchBytes = b; decodeGlitch(); }).catch(function () {});
+  function decodeGlitch() {
+    if (!audio || !glitchBytes || glitchBuf) return;
+    var b = glitchBytes; glitchBytes = null;
+    audio.decodeAudioData(b, function (buf) { glitchBuf = buf; }, function () {});
+  }
   function ac() {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === "suspended") audio.resume();
+    decodeGlitch();
     return audio;
   }
   function bus(vol) {
@@ -572,12 +580,9 @@
     },
     // Only once sound is already allowed: the first glitches before any tap stay silent.
     glitch: function () {
-      if (muted || !audio || audio.state !== "running") return;
-      var out = bus(0.07), t = audio.currentTime + 0.01;
-      [0, 0.085, 0.17, 0.23].forEach(function (d, i) {
-        noise(out, t + d, 0.045, 0.6, "bandpass", 600 + Math.random() * 3000);
-        tone(out, "square", 180 + Math.random() * 1800, t + d, 0.03, i === 2 ? 0.25 : 0.4);
-      });
+      if (muted || !audio || audio.state !== "running" || !glitchBuf) return;
+      var src = audio.createBufferSource(); src.buffer = glitchBuf;
+      src.connect(bus(0.3)); src.start();
     },
     unlock: function () { notes("sine", [84, 88, 91, 96], 0.06, 0.25, 0.4, 0.18); },
     over: function () { notes("triangle", [67, 72, 76, 79], 0.12, 0.3, 0.5, 0.18); }
@@ -649,7 +654,10 @@
   (function glitchSoon() {
     setTimeout(function () {
       if (!reduced && !document.hidden && stage.getAttribute("data-mode") === "intro") {
-        title.classList.remove("glitch"); void title.offsetWidth; title.classList.add("glitch");
+        // One flicker per burst in the sound clip.
+        [0, 520, 670, 940].forEach(function (ms) {
+          setTimeout(function () { title.classList.remove("glitch"); void title.offsetWidth; title.classList.add("glitch"); }, ms);
+        });
         sfx.glitch();
       }
       glitchSoon();
