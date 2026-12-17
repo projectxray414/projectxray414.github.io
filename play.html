@@ -16,7 +16,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -36,11 +36,12 @@
     <noscript><div class="wrap"><p class="sl-noscript">Sublevel needs JavaScript. Everything else on this site works without it: try <a href="how-it-works.html">How it works</a> or the <a href="faq.html">Questions</a>.</p></div></noscript>
 
     <div class="sl-stage" id="sl-stage" data-mode="intro">
-      <div class="sl-world" id="sl-world" aria-hidden="true">
+      <div class="sl-floors" id="sl-floors" aria-hidden="true"></div>
+      <div class="sl-shaftcol" id="sl-shaftcol" aria-hidden="true"></div>
+      <div class="sl-top" id="sl-top" aria-hidden="true">
         <div class="sl-sky"><span class="sl-moon"></span><span class="sl-city"></span></div>
         <div class="sl-lobby"><span class="sl-sign">PXR 2.0</span></div>
         <div class="sl-street"></div>
-        <div class="sl-shaftcol"></div>
       </div>
 
       <div class="sl-car" id="sl-car" aria-hidden="true">
@@ -67,7 +68,7 @@
       <p class="sl-plate" id="sl-plate" hidden></p>
 
       <div class="sl-hud">
-        <div class="sl-box"><span>FLOOR</span><b class="sl-led" id="sl-floor">L</b></div>
+        <div class="sl-box"><span>LEVEL</span><b class="sl-led" id="sl-zone">Lobby</b></div>
         <div class="sl-mid"><div class="sl-sqs" id="sl-progress"></div><span id="sl-round">ROUND 1 OF 3</span></div>
         <div class="sl-box right"><span>SCORE</span><b id="sl-score">0</b></div>
       </div>
@@ -75,14 +76,13 @@
       <section class="sl-intro" id="sl-intro" aria-labelledby="sl-title">
         <h1 id="sl-title">SUBLEVEL</h1>
         <p class="sl-sub">THE PXR 2.0 ELEVATOR GAME</p>
-        <p class="sl-tag">15 prompts · 30 seconds each · rarer answers go deeper</p>
+        <p class="sl-tag">15 prompts · 20 seconds each · rarer answers go deeper</p>
         <button class="sl-go" id="sl-start" type="button">▼ GOING DOWN ▼</button>
         <details class="sl-how">
           <summary>How to play</summary>
-          <p>Name any correct answer to the prompt. The fewer people who'd say it, the more it scores, and every 10 points takes the elevator down a floor. Three rounds of five.</p>
+          <p>Name any correct answer to the prompt. The fewer people who'd say it, the more it scores and the further the elevator drops: 4 floors for a common answer, up to 100 for the mythical one. Three rounds of five.</p>
           <ul class="sl-tiers"><li class="tc1">Common 10</li><li class="tc2">Uncommon 25</li><li class="tc3">Rare 50</li><li class="tc4">Legendary 75</li><li class="tc5">Mythical 100</li></ul>
           <p>Each prompt has exactly one mythical answer.</p>
-          <label class="sl-opt"><input type="checkbox" id="sl-timer-toggle" checked> 30-second timer</label>
         </details>
         <p class="sl-best" id="sl-best"></p>
       </section>
@@ -103,7 +103,8 @@
 
       <section class="sl-end" id="sl-end" aria-labelledby="sl-end-h" hidden>
         <h2 id="sl-end-h" tabindex="-1">END OF THE LINE</h2>
-        <p class="sl-end-floor">You reached <b class="sl-led" id="sl-end-floor"></b></p>
+        <p class="sl-end-floor">You reached the <b class="sl-led" id="sl-end-floor"></b></p>
+        <p class="sl-end-depth" id="sl-end-depth"></p>
         <p class="sl-end-total"><span id="sl-end-total">0</span><small> / 1,500</small></p>
         <div class="sl-end-sq" id="sl-end-sq"></div>
         <p class="sl-best" id="sl-end-best"></p>
@@ -114,7 +115,7 @@
       <div class="sl-bottom">
         <p class="sl-say" id="sl-say" role="status"></p>
         <form class="sl-form" id="sl-form" autocomplete="off" hidden>
-          <div class="sl-ring" id="sl-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" pathLength="100"/><circle id="sl-ring-arc" cx="22" cy="22" r="19" pathLength="100"/></svg><span id="sl-secs">30</span></div>
+          <div class="sl-ring" id="sl-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" pathLength="100"/><circle id="sl-ring-arc" cx="22" cy="22" r="19" pathLength="100"/></svg><span id="sl-secs">20</span></div>
           <label class="sr" for="sl-input">Your answer</label>
           <input type="text" id="sl-input" placeholder="type one answer…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
           <button class="sl-call" type="submit" aria-label="Go down">▼</button>
@@ -137,6 +138,6 @@
     </div>
   </footer>
   <script src="assets/js/sublevel-data.js?v=2" defer></script>
-  <script src="assets/js/sublevel.js?v=3" defer></script>
+  <script src="assets/js/sublevel.js?v=4" defer></script>
 </body>
 </html>

@@ -5,14 +5,20 @@
 
   var ROUNDS = window.SUBLEVEL;
   var TIERS = [
-    { name: "Common", pts: 10, sq: "🟦", quip: "Everyone pressed this button." },
-    { name: "Uncommon", pts: 25, sq: "🟩", quip: "A few floors below the crowd." },
-    { name: "Rare", pts: 50, sq: "🟥", quip: "Not many people ride this far." },
-    { name: "Legendary", pts: 75, sq: "🟨", quip: "Hardly anyone knows this floor exists." },
-    { name: "Mythical", pts: 100, sq: "🟪", quip: "The one answer we bet nobody would give." }
+    { name: "Common", pts: 10, fl: 4, sq: "🟦", quip: "Everyone pressed this button." },
+    { name: "Uncommon", pts: 25, fl: 10, sq: "🟩", quip: "A few floors below the crowd." },
+    { name: "Rare", pts: 50, fl: 25, sq: "🟥", quip: "Not many people ride this far." },
+    { name: "Legendary", pts: 75, fl: 50, sq: "🟨", quip: "Hardly anyone knows this floor exists." },
+    { name: "Mythical", pts: 100, fl: 100, sq: "🟪", quip: "The one answer we bet nobody would give." }
   ];
-  var PER = 5, MAX = ROUNDS.length * PER * 100, MAXF = MAX / 10;
-  var SECONDS = 30, FH = 92, SKY = 900;
+  // Each zone starts at a floor and has its own look (.z-<id> in styles.css).
+  var ZONES = [
+    [0, "lobby", "Lobby"], [1, "parking", "Parking"], [15, "mail", "Mailroom"], [60, "records", "Records"],
+    [150, "archives", "Archives"], [350, "servers", "Server Room"], [600, "vault", "Vault"],
+    [900, "storage", "Deep Storage"], [1200, "classified", "Classified"]
+  ];
+  var PER = 5, MAX = ROUNDS.length * PER * 100;
+  var SECONDS = 20, FH = 92, SKY = 900;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -80,64 +86,83 @@
     return e;
   }
 
-  function floorName(f) { return f ? "B" + (f < 10 ? "0" + f : f) : "L"; }
+  function zoneOf(f) {
+    var z = ZONES[0];
+    for (var i = 0; i < ZONES.length; i++) if (f >= ZONES[i][0]) z = ZONES[i];
+    return z;
+  }
+  function isZoneStart(f) { return f > 0 && ZONES.some(function (z) { return z[0] === f; }); }
 
   // ---------- the building ----------
-  var stage = $("sl-stage"), world = $("sl-world");
-
-  function buildWorld() {
-    var props = ["door", "pipe", "lamp", "vent", "door", "exit", "pipe", "lamp"];
-    var frag = document.createDocumentFragment();
-    for (var f = 1; f <= MAXF + 4; f++) {
-      var fl = el("div", "sl-fl");
-      fl.style.top = (SKY + (f - 1) * FH) + "px";
-      var light = Math.max(4, 24 - f * 0.14);
-      fl.style.background = "hsl(220 " + Math.max(30, 48 - f * 0.12) + "% " + light + "%)";
-      fl.appendChild(el("span", "sl-fl-n", floorName(f)));
-      var p = props[(f * 7 + (f % 3)) % props.length];
-      var prop = el("span", "sl-prop sl-" + p + (f % 2 ? " right" : ""));
-      fl.appendChild(prop);
-      frag.appendChild(fl);
-    }
-    world.appendChild(frag);
-    world.style.height = (SKY + (MAXF + 5) * FH) + "px";
-  }
+  // Only the floors on screen exist: a small pool of floor elements is moved every frame,
+  // so a 1,500-floor ride costs the same as a 5-floor one.
+  var stage = $("sl-stage"), skyTop = $("sl-top"), shaft = $("sl-shaftcol"), pool = [];
+  var pos = 0, anim = 0;
+  var PROPS = ["a", "b", "c", "b", "a", "c"];
 
   function carBottom() { return Math.round(stage.clientHeight * 0.64); }
 
-  var shownFloor = 0, rideTimer;
-  function place(f, ms) {
-    stage.style.setProperty("--car-bottom", carBottom() + "px");
-    world.style.transition = ms ? "transform " + ms + "ms cubic-bezier(0.45, 0, 0.2, 1)" : "none";
-    world.style.transform = "translateY(" + (carBottom() - (SKY + f * FH)) + "px)";
+  function ensurePool() {
+    var need = Math.ceil(stage.clientHeight / FH) + 3;
+    while (pool.length < need) {
+      var fl = el("div", "sl-fl");
+      fl.appendChild(el("span", "sl-prop"));
+      fl.appendChild(el("span", "sl-zsign"));
+      $("sl-floors").appendChild(fl);
+      pool.push(fl);
+    }
   }
 
-  // Doors close, the building slides up past the car, the display counts down, doors open.
+  function draw() {
+    var cb = carBottom(), H = stage.clientHeight;
+    stage.style.setProperty("--car-bottom", cb + "px");
+    var ground = cb - pos * FH;
+    skyTop.style.transform = "translateY(" + (ground - SKY) + "px)";
+    skyTop.hidden = ground < -20;
+    var shaftTop = Math.max(0, ground);
+    shaft.style.top = shaftTop + "px";
+    shaft.style.setProperty("--beam", (((ground - shaftTop) % FH) + FH) % FH + "px");
+    var first = Math.max(1, Math.floor(pos - cb / FH));
+    for (var i = 0; i < pool.length; i++) {
+      var f = first + i, fl = pool[i];
+      var y = cb + (f - 1 - pos) * FH;
+      if (y > H || y < -FH) { fl.hidden = true; continue; }
+      fl.hidden = false;
+      fl.style.transform = "translateY(" + y + "px)";
+      if (fl._f !== f) {
+        fl._f = f;
+        var z = zoneOf(f);
+        fl.className = "sl-fl z-" + z[1] + (f % 2 ? " odd" : "");
+        fl.firstChild.className = "sl-prop p-" + PROPS[(f * 5 + (f >> 2)) % PROPS.length] + (f % 3 ? " right" : "");
+        fl.lastChild.textContent = isZoneStart(f) ? z[2] : "";
+      }
+    }
+    $("sl-zone").textContent = zoneOf(Math.round(pos))[2];
+  }
+
+  // Doors close, the building slides up past the car, doors open.
   function ride(to, done) {
-    var car = $("sl-car"), led = $("sl-floor");
-    clearInterval(rideTimer);
-    var from = shownFloor, steps = to - from;
-    shownFloor = to;
-    if (reduced || steps === 0) {
-      place(to, 0);
-      led.textContent = floorName(to);
-      if (done) setTimeout(done, steps ? 300 : 0);
+    var car = $("sl-car"), from = pos;
+    cancelAnimationFrame(anim);
+    if (reduced || to === from) {
+      pos = to; draw();
+      if (done) setTimeout(done, to === from ? 0 : 300);
       return;
     }
-    var ms = Math.min(2600, 700 + Math.abs(steps) * 45);
+    var ms = Math.min(3400, 900 + Math.abs(to - from) * 22);
     car.classList.add("moving");
     setTimeout(function () {
-      place(to, ms);
-      var n = 0, ticks = Math.min(Math.abs(steps), 24);
-      rideTimer = setInterval(function () {
-        n += 1;
-        led.textContent = floorName(Math.round(from + steps * n / ticks));
-        if (n >= ticks) clearInterval(rideTimer);
-      }, ms / ticks);
-      setTimeout(function () {
+      var t0 = performance.now();
+      (function frame(now) {
+        var k = Math.min(1, (now - t0) / ms);
+        var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        pos = from + (to - from) * e;
+        draw();
+        if (k < 1) { anim = requestAnimationFrame(frame); return; }
+        pos = to; draw();
         car.classList.remove("moving");
-        if (done) setTimeout(done, 250);
-      }, ms + 50);
+        if (done) setTimeout(done, 280);
+      })(t0);
     }, 260);
   }
 
@@ -145,9 +170,8 @@
   var ri, qi, results, timer, deadline, answered;
   var form = $("sl-form"), input = $("sl-input"), say = $("sl-say");
 
-  function timerOn() { return store("sl-timer") !== "off"; }
   function total() { return results.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].pts : 0); }, 0); }
-  function floors() { return Math.floor(total() / 10); }
+  function floors() { return results.reduce(function (s, r) { return s + (r.tier ? TIERS[r.tier - 1].fl : 0); }, 0); }
 
   function mode(m) {
     stage.setAttribute("data-mode", m);
@@ -178,16 +202,12 @@
     $("sl-intro").hidden = false;
     var best = store("sl-best");
     $("sl-best").textContent = best ? "Your best: " + Number(best).toLocaleString("en-US") + " of " + MAX.toLocaleString("en-US") : "";
-    $("sl-timer-toggle").checked = timerOn();
   }
 
   function start() {
     ri = 0; qi = 0; results = [];
-    $("sl-floor").textContent = "L";
-    var goUp = shownFloor > 0;
-    if (goUp) { shownFloor = 0; place(0, reduced ? 0 : 900); }
     stage.scrollIntoView({ block: "start" });
-    setTimeout(ask, goUp ? 950 : 0);
+    if (pos > 0) ride(0, ask); else ask();
   }
 
   function ask() {
@@ -203,12 +223,9 @@
     input.value = "";
     input.focus({ preventScroll: true });
     clearInterval(timer);
-    $("sl-ring").hidden = !timerOn();
-    if (timerOn()) {
-      deadline = Date.now() + SECONDS * 1000;
-      tick();
-      timer = setInterval(tick, 200);
-    }
+    deadline = Date.now() + SECONDS * 1000;
+    tick();
+    timer = setInterval(tick, 200);
   }
 
   function tick() {
@@ -306,7 +323,8 @@
     var t = total(), best = Number(store("sl-best") || 0);
     if (t > best) store("sl-best", String(t));
     $("sl-end").hidden = false;
-    $("sl-end-floor").textContent = floorName(floors());
+    $("sl-end-floor").textContent = zoneOf(floors())[2];
+    $("sl-end-depth").textContent = floors().toLocaleString("en-US") + " floors down";
     $("sl-end-total").textContent = t.toLocaleString("en-US");
     $("sl-end-best").textContent = t > best ? (best ? "A new best." : "") : "Your best: " + best.toLocaleString("en-US");
     var rows = $("sl-end-sq");
@@ -321,7 +339,7 @@
   }
 
   function shareText() {
-    var lines = ["Sublevel: " + floorName(floors()) + " · " + total() + "/" + MAX];
+    var lines = ["Sublevel: reached the " + zoneOf(floors())[2] + " · " + total() + "/" + MAX];
     ROUNDS.forEach(function (_, i) {
       lines.push(roundResults(i).map(function (r) { return r.tier ? TIERS[r.tier - 1].sq : "⬛"; }).join(""));
     });
@@ -344,16 +362,13 @@
   $("sl-again").addEventListener("click", start);
   $("sl-quit").addEventListener("click", function () {
     clearInterval(timer);
-    shownFloor = 0;
-    place(0, reduced ? 0 : 900);
-    $("sl-floor").textContent = "L";
     $("sl-score").textContent = "0";
     intro();
+    ride(0);
   });
-  $("sl-timer-toggle").addEventListener("change", function (e) { store("sl-timer", e.target.checked ? "on" : "off"); });
-  window.addEventListener("resize", function () { place(shownFloor, 0); });
+  window.addEventListener("resize", function () { ensurePool(); draw(); });
 
-  buildWorld();
-  place(0, 0);
+  ensurePool();
+  draw();
   intro();
 })();
