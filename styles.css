@@ -384,6 +384,17 @@ main:focus { outline: none; }
 }
 .team-page li { display: flex; flex-direction: column; }
 .team-page .links { margin-top: auto; padding-top: 0.6rem; }
+/* Top-skill pills, on the team grid and each person's page. */
+.skills { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.skills li, .team-page .skills li { display: inline-block; padding: 0.15rem 0.65rem; border-radius: 999px; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--heading); font-size: 0.8125rem; line-height: 1.5; }
+.team .skills { gap: 0.3rem; margin-top: 0.6rem; }
+/* Every grid card keeps room for two rows of pills, so the links line up whether or not a card has them yet. */
+.team-page .skills { min-height: 3.4rem; align-content: flex-start; }
+.team-page > li:not(:has(.skills))::after { content: ""; display: block; height: calc(3.4rem + 0.6rem); }
+.person .skills { margin-top: 0.75rem; }
+.team .skills li { font-size: 0.75rem; padding: 0.1rem 0.5rem; }
 @media (min-width: 1000px) {
   .team .links a { width: 100%; min-height: 38px; }
 }
