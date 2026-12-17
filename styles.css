@@ -572,6 +572,11 @@ main:focus { outline: none; }
 .z-vault { --bg: #6b7686; --slab: #2b313b; --ink: #e3ecf7; --art: url("assets/img/sublevel/vault.svg"); }
 .z-storage { --bg: #232b3a; --slab: #141a24; --ink: #c4d6ec; --art: url("assets/img/sublevel/storage.svg"); }
 .z-classified { --bg: #1a0a0e; --slab: #1a0a0e; --ink: #ff5a4a; --art: url("assets/img/sublevel/classified.svg"); }
+@media (prefers-reduced-motion: reduce) {
+  .z-parking { --art: url("assets/img/sublevel/parking-still.svg"); }
+  .z-servers { --art: url("assets/img/sublevel/servers-still.svg"); }
+  .z-classified { --art: url("assets/img/sublevel/classified-still.svg"); }
+}
 .z-classified::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
   background: repeating-linear-gradient(45deg, #f5c542 0 10px, #111 10px 20px); }
 
